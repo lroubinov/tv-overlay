@@ -24,7 +24,8 @@ android {
 
     packaging {
         resources {
-            excludes += ['META-INF/*.kotlin_module', 'META-INF/versions/**', 'META-INF/INDEX.LIST', 'META-INF/DEPENDENCIES']
+            excludes += ['META-INF/*.kotlin_module', 'META-INF/versions/**', 'META-INF/INDEX.LIST', 'META-INF/DEPENDENCIES',
+                         'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.md', 'META-INF/*.txt']
         }
     }
 
@@ -36,5 +37,9 @@ android {
 
 dependencies {
     // ADB client used to grant the overlay permission without a computer
-    implementation 'dev.mobile:dadb:1.2.7'
+    implementation('dev.mobile:dadb:1.2.7') {
+        exclude group: 'org.junit.platform'
+        exclude group: 'org.junit.jupiter'
+        exclude group: 'junit'
+    }
 }
