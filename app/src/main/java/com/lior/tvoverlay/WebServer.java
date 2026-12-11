@@ -1,0 +1,301 @@
+package com.lior.tvoverlay;
+
+import android.provider.Settings;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Tiny dependency-free HTTP server. Open http://TV-IP:8080 from a phone or PC
+ * on the same network to upload media and change the settings.
+ */
+public class WebServer extends Thread {
+
+    private final OverlayService svc;
+    private final int port;
+    private final ExecutorService pool = Executors.newFixedThreadPool(4);
+    private volatile boolean stopped = false;
+    private ServerSocket ss;
+
+    public WebServer(OverlayService svc, int port) {
+        super("TvOverlay-WebServer");
+        this.svc = svc;
+        this.port = port;
+        setDaemon(true);
+    }
+
+    @Override
+    public void run() {
+        try {
+            ss = new ServerSocket();
+            ss.setReuseAddress(true);
+            ss.bind(new InetSocketAddress(port));
+            while (!stopped) {
+                Socket s = ss.accept();
+                pool.execute(() -> handle(s));
+            }
+        } catch (Exception ignored) { }
+    }
+
+    public void shutdown() {
+        stopped = true;
+        try { if (ss != null) ss.close(); } catch (Exception ignored) { }
+        pool.shutdownNow();
+    }
+
+    // ------------------------------------------------------------------
+
+    private void handle(Socket s) {
+        try (Socket sock = s) {
+            sock.setSoTimeout(120_000);
+            InputStream in = new BufferedInputStream(sock.getInputStream());
+            OutputStream out = sock.getOutputStream();
+
+            String head = readHead(in);
+            if (head == null) return;
+            String[] lines = head.split("\r\n");
+            String[] rl = lines[0].split(" ");
+            if (rl.length < 2) return;
+            String method = rl[0].toUpperCase(Locale.ROOT);
+            String target = rl[1];
+
+            Map<String, String> headers = new HashMap<>();
+            for (int i = 1; i < lines.length; i++) {
+                int c = lines[i].indexOf(':');
+                if (c > 0) headers.put(lines[i].substring(0, c).trim().toLowerCase(Locale.ROOT),
+                        lines[i].substring(c + 1).trim());
+            }
+            long len = 0;
+            try { len = Long.parseLong(headers.getOrDefault("content-length", "0")); } catch (Exception ignored) { }
+
+            String path = target;
+            Map<String, String> q = new HashMap<>();
+            int qi = target.indexOf('?');
+            if (qi >= 0) {
+                path = target.substring(0, qi);
+                for (String kv : target.substring(qi + 1).split("&")) {
+                    int e = kv.indexOf('=');
+                    if (e > 0) q.put(dec(kv.substring(0, e)), dec(kv.substring(e + 1)));
+                }
+            }
+
+            if (method.equals("OPTIONS")) {
+                send(out, 204, "text/plain", new byte[0]);
+            } else if (method.equals("GET") && (path.equals("/") || path.equals("/index.html"))) {
+                send(out, 200, "text/html; charset=utf-8", readAsset("panel.html"));
+            } else if (method.equals("GET") && path.equals("/api/state")) {
+                sendJson(out, state());
+            } else if (method.equals("POST") && path.equals("/api/config")) {
+                byte[] body = readBody(in, len, 1_000_000);
+                Config c = Config.fromJson(new JSONObject(new String(body, StandardCharsets.UTF_8)));
+                svc.updateConfig(c);
+                sendJson(out, ok());
+            } else if ((method.equals("PUT") || method.equals("POST")) && path.equals("/api/upload")) {
+                String raw = q.get("name");
+                String font = fontName(raw);
+                String name = font != null ? font : safeName(raw);
+                if (name == null) { send(out, 400, "text/plain", "bad file name / type".getBytes()); return; }
+                File dir = font != null ? svc.getFontsDir() : svc.getMediaDir();
+                File dst = new File(dir, name);
+                File tmp = new File(dir, name + ".part");
+                try (FileOutputStream fo = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[256 * 1024];
+                    long left = len;
+                    while (left > 0) {
+                        int r = in.read(buf, 0, (int) Math.min(buf.length, left));
+                        if (r < 0) break;
+                        fo.write(buf, 0, r);
+                        left -= r;
+                    }
+                    if (left > 0) throw new Exception("upload interrupted");
+                }
+                //noinspection ResultOfMethodCallIgnored
+                dst.delete();
+                //noinspection ResultOfMethodCallIgnored
+                tmp.renameTo(dst);
+                if (font != null) svc.fontsChanged(); else svc.fileAdded(name);
+                sendJson(out, ok());
+            } else if (method.equals("POST") && path.equals("/api/delete")) {
+                String raw = q.get("name");
+                String font = fontName(raw);
+                if (font != null) {
+                    //noinspection ResultOfMethodCallIgnored
+                    new File(svc.getFontsDir(), font).delete();
+                    svc.fontsChanged();
+                } else {
+                    String name = safeName(raw);
+                    if (name != null) {
+                        //noinspection ResultOfMethodCallIgnored
+                        new File(svc.getMediaDir(), name).delete();
+                        svc.fileDeleted(name);
+                    }
+                }
+                sendJson(out, ok());
+            } else if (method.equals("POST") && path.equals("/api/show")) {
+                svc.requestShow(q.get("zone"));
+                sendJson(out, ok());
+            } else if (method.equals("POST") && path.equals("/api/hide")) {
+                svc.requestHide(q.get("zone"));
+                sendJson(out, ok());
+            } else if (method.equals("POST") && path.equals("/api/grant")) {
+                String r = AdbSelfGrant.run(svc);
+                sendJson(out, new JSONObject().put("result", r)
+                        .put("overlayPermission", Settings.canDrawOverlays(svc)));
+            } else if (method.equals("GET") && path.startsWith("/media/")) {
+                String name = safeName(dec(path.substring(7)));
+                File f = name == null ? null : new File(svc.getMediaDir(), name);
+                if (f == null || !f.isFile()) { send(out, 404, "text/plain", "not found".getBytes()); return; }
+                sendFile(out, f);
+            } else {
+                send(out, 404, "text/plain", "not found".getBytes());
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private JSONObject state() throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("config", svc.getConfig().toJson());
+        o.put("visible", svc.visibleJson());
+        o.put("storages", svc.storageJson());
+        o.put("mediaDir", svc.getMediaDir().getAbsolutePath());
+        JSONArray fonts = new JSONArray();
+        File[] fl = svc.getFontsDir().listFiles();
+        if (fl != null) for (File f : fl) if (f.isFile() && OverlayService.isFont(f.getName())) fonts.put(f.getName());
+        o.put("fonts", fonts);
+        o.put("overlayPermission", Settings.canDrawOverlays(svc));
+        JSONArray files = new JSONArray();
+        File[] list = svc.getMediaDir().listFiles();
+        if (list != null) {
+            Arrays.sort(list, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+            for (File f : list) {
+                if (!f.isFile() || f.getName().endsWith(".part")) continue;
+                JSONObject j = new JSONObject();
+                j.put("name", f.getName());
+                j.put("size", f.length());
+                j.put("video", OverlayService.isVideo(f.getName()));
+                files.put(j);
+            }
+        }
+        o.put("files", files);
+        o.put("version", "2.0");
+        return o;
+    }
+
+    private static JSONObject ok() throws Exception {
+        return new JSONObject().put("ok", true);
+    }
+
+    /** Only plain file names with a known media extension; no paths. */
+    private static String safeName(String n) {
+        if (n == null) return null;
+        n = new File(n).getName().trim();
+        if (n.isEmpty() || n.startsWith(".")) return null;
+        if (!OverlayService.isImage(n) && !OverlayService.isVideo(n)) return null;
+        return n;
+    }
+
+    private static String fontName(String n) {
+        if (n == null) return null;
+        n = new File(n).getName().trim();
+        if (n.isEmpty() || n.startsWith(".") || !OverlayService.isFont(n)) return null;
+        return n;
+    }
+
+    private static String dec(String s) {
+        try { return URLDecoder.decode(s, "UTF-8"); } catch (Exception e) { return s; }
+    }
+
+    private byte[] readAsset(String name) throws Exception {
+        try (InputStream a = svc.getAssets().open(name)) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int r;
+            while ((r = a.read(b)) > 0) bo.write(b, 0, r);
+            return bo.toByteArray();
+        }
+    }
+
+    private static String readHead(InputStream in) throws Exception {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        int state = 0;
+        while (bo.size() < 32_768) {
+            int c = in.read();
+            if (c < 0) return null;
+            bo.write(c);
+            if ((state == 0 || state == 2) && c == '\r') state++;
+            else if ((state == 1 || state == 3) && c == '\n') state++;
+            else state = (c == '\r') ? 1 : 0;
+            if (state == 4) return new String(bo.toByteArray(), StandardCharsets.ISO_8859_1);
+        }
+        return null;
+    }
+
+    private static byte[] readBody(InputStream in, long len, int max) throws Exception {
+        if (len > max) throw new Exception("too large");
+        byte[] b = new byte[(int) len];
+        int off = 0;
+        while (off < b.length) {
+            int r = in.read(b, off, b.length - off);
+            if (r < 0) break;
+            off += r;
+        }
+        return b;
+    }
+
+    private static void sendJson(OutputStream out, JSONObject o) throws Exception {
+        send(out, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void send(OutputStream out, int code, String type, byte[] body) throws Exception {
+        String h = "HTTP/1.1 " + code + " " + (code < 300 ? "OK" : "Error") + "\r\n"
+                + "Content-Type: " + type + "\r\n"
+                + "Content-Length: " + body.length + "\r\n"
+                + "Access-Control-Allow-Origin: *\r\n"
+                + "Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS\r\n"
+                + "Access-Control-Allow-Headers: *\r\n"
+                + "Cache-Control: no-store\r\n"
+                + "Connection: close\r\n\r\n";
+        out.write(h.getBytes(StandardCharsets.ISO_8859_1));
+        out.write(body);
+        out.flush();
+    }
+
+    private static void sendFile(OutputStream out, File f) throws Exception {
+        String n = f.getName().toLowerCase(Locale.ROOT);
+        String type = n.endsWith(".png") ? "image/png"
+                : n.endsWith(".webp") ? "image/webp"
+                : n.endsWith(".gif") ? "image/gif"
+                : n.endsWith(".bmp") ? "image/bmp"
+                : n.endsWith(".mp4") || n.endsWith(".m4v") ? "video/mp4"
+                : n.endsWith(".webm") ? "video/webm"
+                : OverlayService.isVideo(n) ? "application/octet-stream" : "image/jpeg";
+        String h = "HTTP/1.1 200 OK\r\nContent-Type: " + type + "\r\nContent-Length: " + f.length()
+                + "\r\nCache-Control: max-age=3600\r\nConnection: close\r\n\r\n";
+        out.write(h.getBytes(StandardCharsets.ISO_8859_1));
+        try (FileInputStream fi = new FileInputStream(f)) {
+            byte[] b = new byte[64 * 1024];
+            int r;
+            while ((r = fi.read(b)) > 0) out.write(b, 0, r);
+        }
+        out.flush();
+    }
+}
