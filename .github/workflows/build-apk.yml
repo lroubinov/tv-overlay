@@ -21,7 +21,12 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/release.jks; fi
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.jks
+            echo "SIGNING: fixed release key ($(stat -c%s app/release.jks) bytes)"
+          else
+            echo "SIGNING: WARNING - no KEYSTORE_B64 secret, using a random debug key"
+          fi
       - run: gradle assembleRelease
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
