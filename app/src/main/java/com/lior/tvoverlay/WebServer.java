@@ -98,14 +98,83 @@ public class WebServer extends Thread {
                     if (e > 0) q.put(dec(kv.substring(0, e)), dec(kv.substring(e + 1)));
                 }
             }
-            route(method, path, q, len, in, out);
+            String token = headers.getOrDefault("x-token", q.getOrDefault("t", ""));
+            boolean local = sock.getInetAddress() != null && sock.getInetAddress().isLoopbackAddress();
+            // pages and login are open; everything else needs the password (if one is set)
+            boolean open = path.equals("/") || path.equals("/index.html") || path.equals("/call")
+                    || path.equals("/yt.html") || path.equals("/api/login") || path.equals("/api/auth")
+                    || method.equals("OPTIONS");
+            if (!open && !local && !Auth.check(svc, token)) {
+                send(out, 401, "application/json; charset=utf-8", "{\"auth\":true}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            route(method, path, q, len, in, out, token);
         } catch (Exception ignored) { }
     }
 
     private void route(String method, String path, Map<String, String> q, long len,
-                       InputStream in, OutputStream out) throws Exception {
+                       InputStream in, OutputStream out, String token) throws Exception {
         if (method.equals("OPTIONS")) {
             send(out, 204, "text/plain", new byte[0]);
+
+        } else if (method.equals("GET") && path.equals("/api/auth")) {
+            sendJson(out, new JSONObject().put("enabled", Auth.enabled(svc))
+                    .put("ok", Auth.check(svc, token)));
+
+        } else if (method.equals("POST") && path.equals("/api/login")) {
+            JSONObject o = new JSONObject(new String(readBody(in, len, 10_000), StandardCharsets.UTF_8));
+            String t = Auth.login(svc, o.optString("password", ""));
+            if (t == null) send(out, 403, "application/json; charset=utf-8", "{\"ok\":false}".getBytes(StandardCharsets.UTF_8));
+            else sendJson(out, new JSONObject().put("ok", true).put("token", t));
+
+        } else if (method.equals("POST") && path.equals("/api/logout")) {
+            Auth.logout(svc, token);
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/password")) {
+            JSONObject o = new JSONObject(new String(readBody(in, len, 10_000), StandardCharsets.UTF_8));
+            String nw = o.optString("new", "");
+            if (!nw.isEmpty() && nw.length() < 4) {
+                send(out, 400, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"short\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String t = Auth.setPassword(svc, o.optString("current", ""), nw);
+            if (t == null) send(out, 403, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"wrong\"}".getBytes(StandardCharsets.UTF_8));
+            else sendJson(out, new JSONObject().put("ok", true).put("token", t).put("enabled", !nw.isEmpty()));
+
+        } else if (method.equals("GET") && path.equals("/api/backup")) {
+            boolean media = "1".equals(q.get("media"));
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date());
+            String h = "HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\n"
+                    + "Content-Disposition: attachment; filename=\"tvoverlay-" + (media ? "full" : "settings")
+                    + "-" + day + ".zip\"\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
+            out.write(h.getBytes(StandardCharsets.ISO_8859_1));
+            Backup.write(svc, out, media);
+            out.flush();
+
+        } else if ((method.equals("PUT") || method.equals("POST")) && path.equals("/api/restore")) {
+            File tmp = new File(svc.getCacheDir(), "restore.zip");
+            try (FileOutputStream fo = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[256 * 1024];
+                long left = len;
+                while (left > 0) {
+                    int r = in.read(buf, 0, (int) Math.min(buf.length, left));
+                    if (r < 0) break;
+                    fo.write(buf, 0, r);
+                    left -= r;
+                }
+            }
+            try {
+                int n = Backup.restore(svc, tmp);
+                sendJson(out, new JSONObject().put("ok", true).put("files", n));
+            } catch (Exception e) {
+                send(out, 400, "application/json; charset=utf-8",
+                        new JSONObject().put("ok", false).put("error", String.valueOf(e.getMessage()))
+                                .toString().getBytes(StandardCharsets.UTF_8));
+            } finally {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
 
         } else if (method.equals("GET") && (path.equals("/") || path.equals("/index.html"))) {
             send(out, 200, "text/html; charset=utf-8", readAsset("panel.html"));
@@ -257,6 +326,7 @@ public class WebServer extends Thread {
                 .put("latest", Updater.latestBuild).put("status", Updater.lastStatus));
         o.put("ip", NetUtil.localIp());
         o.put("announcement", svc.currentAnnouncement());
+        o.put("passwordEnabled", Auth.enabled(svc));
         return o;
     }
 

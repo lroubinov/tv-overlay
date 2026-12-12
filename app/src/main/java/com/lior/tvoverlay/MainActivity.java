@@ -18,7 +18,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
 
     private TextView status, address, help, title;
-    private Button start, show, stop, permBtn, langBtn;
+    private Button start, show, stop, permBtn, langBtn, resetPwBtn;
     private LinearLayout root;
     private boolean en;
     private volatile String lastGrant;
@@ -71,6 +71,13 @@ public class MainActivity extends Activity {
         row.addView(langBtn);
         root.addView(row);
 
+        resetPwBtn = button();
+        resetPwBtn.setOnClickListener(v -> {
+            Auth.reset(this);
+            refresh();
+        });
+        root.addView(resetPwBtn);
+
         help = text(17, Color.rgb(200, 205, 220));
         help.setPadding(0, dp(20), 0, 0);
         root.addView(help);
@@ -111,10 +118,14 @@ public class MainActivity extends Activity {
         stop.setText(L("■ עצור", "■ Stop"));
         permBtn.setText(L("הפעל הרשאה (בלי מחשב)", "Grant permission (no PC)"));
         langBtn.setText(en ? "עברית" : "English");
+        resetPwBtn.setText(L("🔓 איפוס סיסמת לוח הניהול", "🔓 Reset control panel password"));
+        resetPwBtn.setVisibility(Auth.enabled(this) ? View.VISIBLE : View.GONE);
         status.setText((perm ? L("✔ הרשאת תצוגה מעל אפליקציות: קיימת", "✔ Display over other apps: granted")
                 : L("✖ חסרה הרשאת תצוגה מעל אפליקציות", "✖ Display over other apps: missing"))
                 + "\n" + (OverlayService.running ? L("✔ השירות פועל", "✔ Service running")
                 : L("✖ השירות כבוי", "✖ Service stopped"))
+                + "\n" + (Auth.enabled(this) ? L("🔒 לוח הניהול מוגן בסיסמה", "🔒 Control panel is password protected")
+                : L("⚠ לוח הניהול פתוח לכל מי שברשת – מומלץ להגדיר סיסמה", "⚠ Control panel is open to anyone on the network – set a password"))
                 + "\n" + L("גרסה: ", "Build: ") + Updater.currentBuild(this));
         address.setText(L("ניהול מהטלפון / מחשב:", "Manage from a phone / PC:")
                 + "\nhttp://" + ipS + ":" + OverlayService.PORT);

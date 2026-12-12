@@ -71,7 +71,23 @@ const T={he:{title:'הודעה דחופה למסך',queue:'קריאה לתור',
  en:{title:'Urgent message to the screen',queue:'Queue call',numPh:'Number',roomPh:'Room / desk',sendQ:'📣 Call number',free:'Free text',secs:'Seconds on screen',
   sound:'Chime',speak:'Read aloud',send:'📣 Send to screen',presets:'Saved messages (tap to send)',hide:'Remove message from screen',panel:'Open the full control panel',
   now:'On screen now: ',sent:'Sent ✔',err:'Cannot reach the TV box',fmt:(n,r)=>r?`Number ${n} – please go to ${/^\d+$/.test(r)?'room '+r:r}`:`Number ${n} – please come in`,none:'No saved messages yet. Add them in the control panel.'}};
-let lang='he', st=null;
+let lang='he', st=null, TOKEN='';
+try{ TOKEN=localStorage.getItem('tvo-token')||''; }catch(e){}
+async function api(u,o={}){
+  o.headers=Object.assign({},o.headers||{},{'X-Token':TOKEN});
+  let r=await fetch(u,o);
+  while(r.status===401){
+    const pw=await askPw(); if(pw===null) return r;
+    const l=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    if(l.ok){ TOKEN=(await l.json()).token; try{ localStorage.setItem('tvo-token',TOKEN); }catch(e){} o.headers['X-Token']=TOKEN; r=await fetch(u,o); }
+  }
+  return r;
+}
+function askPw(){ return new Promise(res=>{ const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML='<form class="card" style="width:100%;max-width:340px"><label>🔒 '+(lang==='en'?'Password':'סיסמה')+'</label><input type="password" autocomplete="current-password"><button class="send">'+(lang==='en'?'Log in':'כניסה')+'</button></form>';
+  document.body.appendChild(d); const i=d.querySelector('input'); i.focus();
+  d.querySelector('form').onsubmit=e=>{ e.preventDefault(); d.remove(); res(i.value); }; }); }
 const $=id=>document.getElementById(id);
 const t=k=>T[lang][k];
 function applyLang(){
@@ -81,7 +97,7 @@ function applyLang(){
 }
 function toast(s,bad){const e=$('toast');e.textContent=s;e.style.background=bad?'#c62835':'#3ccf8e';e.style.color=bad?'#fff':'#0b2a1c';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500);}
 async function load(){
-  try{ st=await (await fetch('/api/state',{cache:'no-store'})).json(); }catch(e){ st=null; }
+  try{ st=await (await api('/api/state',{cache:'no-store'})).json(); }catch(e){ st=null; }
   const a=(st&&st.config.announce)||{presets:[],seconds:15,sound:true,speak:false};
   lang=st&&st.config.lang==='en'?'en':'he'; applyLang();
   $('secs').value=a.seconds; $('sound').checked=a.sound; $('speak').checked=a.speak;
@@ -92,14 +108,14 @@ async function load(){
 }
 async function send(text){
   if(!text||!text.trim()) return;
-  try{ const r=await fetch('/api/announce',{method:'POST',headers:{'Content-Type':'application/json'},
+  try{ const r=await api('/api/announce',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({text:text.trim(),seconds:parseInt($('secs').value)||0,sound:$('sound').checked,speak:$('speak').checked})});
     if(!r.ok) throw 0; toast(t('sent')); setTimeout(load,500);
   }catch(e){ toast(t('err'),true); }
 }
 $('sendQ').onclick=()=>{ const n=$('num').value.trim(); if(!n){ $('num').focus(); return; } send(t('fmt')(n,$('room').value.trim())); };
 $('sendT').onclick=()=>send($('txt').value);
-$('hide').onclick=async()=>{ try{ await fetch('/api/announce/hide',{method:'POST'}); toast('✔'); setTimeout(load,400);}catch(e){ toast(t('err'),true);} };
+$('hide').onclick=async()=>{ try{ await api('/api/announce/hide',{method:'POST'}); toast('✔'); setTimeout(load,400);}catch(e){ toast(t('err'),true);} };
 load();
 }
 </script>

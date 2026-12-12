@@ -28,6 +28,14 @@ The app UI and the web control panel are available in **Hebrew and English**.
 - **Urgent messages from your phone:** a big pop-up above everything, with a chime and optional read-aloud (text-to-speech).
   - Saved one-tap messages.
   - Quick queue-call page at `http://<TV-box-IP>:8080/call`: type a number and a room, then tap *Call number*. Add it to your phone's home screen.
+- **Password for the control panel** (and the `/call` page):
+  - Only a salted hash is stored on the box.
+  - Wrong passwords are slowed down.
+  - It can be reset from the TV screen if forgotten.
+  - Without a password, anyone on the same Wi-Fi can control the screen, so set one if guests use your network.
+- **Backup & restore:** download a settings backup (ZIP) or a full backup including media and fonts.
+  Restore it on the same or another box to copy the whole setup. The box keeps its own folder choice and permissions.
+  The update token and the password are never included.
 - **Storage:** TV box internal storage, a USB drive or SD card, or **any folder you pick** with the built-in folder browser.
 - **No PC needed for permissions.** The app uses the box's own ADB (127.0.0.1:5555) to grant itself:
   - display over other apps
@@ -98,11 +106,18 @@ and you would have to uninstall before installing a new build.
 | `assets/yt.html` | YouTube IFrame player that reports when a video or playlist ends |
 | `AdbSelfGrant.java` | Local ADB (dadb): permissions and silent update install |
 | `Updater.java` | Checks GitHub Releases, downloads and installs |
+| `Auth.java` | Panel password (salted hash) and session tokens |
+| `Backup.java` | Backup / restore ZIP |
 | `MainActivity.java` | TV status screen |
 | `BootReceiver.java` | Starts on boot and after an update |
 
 ### API (for automation, e.g. from a NAS)
+When a password is set, send the token from `/api/login` as an `X-Token` header (or `?t=`).
 ```
+POST /api/login                        {"password":"…"} → {"token":"…"}
+POST /api/password                     {"current":"…","new":"…"}  (empty "new" removes it)
+GET  /api/backup[?media=1]             ZIP download
+PUT  /api/restore                      upload a backup ZIP
 GET  /api/state                        state, settings, file list
 POST /api/config                       settings JSON
 PUT  /api/upload?name=a.mp4            upload a file (raw body); .ttf/.otf go to fonts

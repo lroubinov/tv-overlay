@@ -177,6 +177,36 @@
     </div>
   </section>
 
+  <section class="card">
+    <h2 data-i="security"></h2>
+    <p id="pwStatus" class="muted" style="margin-top:0"></p>
+    <div id="pwCurWrap"><label data-i="pwCurrent"></label><input type="password" id="pw_cur" autocomplete="current-password"></div>
+    <div class="row">
+      <div><label data-i="pwNew"></label><input type="password" id="pw_new" autocomplete="new-password"></div>
+      <div><label data-i="pwNew2"></label><input type="password" id="pw_new2" autocomplete="new-password"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="pri" id="pwSet" data-i="pwSet"></button>
+      <button id="pwRemove" class="danger" data-i="pwRemove"></button>
+      <button id="logout" data-i="logout"></button>
+    </div>
+    <p class="muted" data-i="pwHint"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i="backup"></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="bkSettings" data-i="bkSettings"></button>
+      <button id="bkFull" data-i="bkFull"></button>
+    </div>
+    <label data-i="restore"></label>
+    <div class="drop" id="restoreDrop"><span data-i="restoreHint"></span>
+      <input type="file" id="restoreFile" accept=".zip,.json,application/zip,application/json" style="display:none">
+      <div class="bar" id="rbar"><i></i></div>
+    </div>
+    <p class="muted" data-i="bkHint"></p>
+  </section>
+
   <section class="card full">
     <h2 data-i="update"></h2>
     <div class="row">
@@ -236,7 +266,15 @@ he:{title:'TV Overlay – לוח ניהול',demo:'מצב תצוגה מקדימ�
  transition:'מעבר בין תמונות',T_none:'בלי',T_fade:'דהייה (Fade)',T_slide:'החלקה (Slide)',
  announce:'📣 הודעה דחופה למסך',anSend:'שלח למסך',anHide:'הסתר',anCallHint:'דף מהיר לטלפון (קריאה לתור בלחיצה), שמור אותו במסך הבית:',
  anStyle:'סגנון',A_center:'כרטיס במרכז',A_top:'פס עליון',A_fullscreen:'מסך מלא',anSecs:'שניות על המסך',anSize:'גודל טקסט:',
- anSound:'צליל התראה',anSpeak:'הקראה בקול (אם יש קול עברי בממיר)',anPresets:'הודעות שמורות',anAddPreset:'+ הוסף הודעה שמורה',anSent:'נשלח למסך ✔',preset:'הודעה שמורה '},
+ anSound:'צליל התראה',anSpeak:'הקראה בקול (אם יש קול עברי בממיר)',anPresets:'הודעות שמורות',anAddPreset:'+ הוסף הודעה שמורה',anSent:'נשלח למסך ✔',preset:'הודעה שמורה ',
+ security:'🔒 סיסמה ללוח הניהול',pwOn:'לוח הניהול מוגן בסיסמה.',pwOff:'⚠ אין סיסמה – כל מי שמחובר לרשת יכול לשלוט במסך.',
+ pwCurrent:'סיסמה נוכחית',pwNew:'סיסמה חדשה (4 תווים לפחות)',pwNew2:'אימות סיסמה חדשה',pwSet:'שמור סיסמה',pwRemove:'הסר סיסמה',logout:'התנתק',
+ pwHint:'שכחת? במסך האפליקציה בטלוויזיה יש כפתור "איפוס סיסמת לוח הניהול". הדף המהיר לטלפון (/call) משתמש באותה סיסמה.',
+ pwMismatch:'הסיסמאות לא תואמות',pwShort:'הסיסמה קצרה מדי',pwWrong:'הסיסמה הנוכחית שגויה',pwSaved:'הסיסמה נשמרה ✔',pwRemoved:'הסיסמה הוסרה',
+ loginTitle:'כניסה ללוח הניהול',loginBtn:'כניסה',loginBad:'סיסמה שגויה',password:'סיסמה',
+ backup:'💾 גיבוי ושחזור',bkSettings:'הורד גיבוי הגדרות',bkFull:'הורד גיבוי מלא (כולל קבצים)',restore:'שחזור מגיבוי',
+ restoreHint:'גרור לכאן קובץ גיבוי (ZIP) או לחץ לבחירה',bkHint:'שחזור מחליף את כל ההגדרות. בחירת התיקייה וההרשאות של הממיר הזה נשמרות. כך גם מעתיקים הגדרה לממיר נוסף: מורידים גיבוי מלא מכאן ומשחזרים אותו שם.',
+ confirmRestore:'לשחזר מ-{0}? כל ההגדרות הנוכחיות יוחלפו.',restored:'שוחזר ✔ קבצים: ',restoreFail:'השחזור נכשל: ',demoBk:'בממיר הקובץ יורד למחשב'},
 en:{title:'TV Overlay – Control panel',demo:'Preview mode with sample data. The real panel opens from the TV box at http://TV-IP:8080',
  grant:'Grant permission',showAll:'Show all',hideAll:'Hide all',preview:'Screen preview – drag to move',
  previewHint:'Drag a window to move it; pull the white square in its corner to resize. The remote keeps controlling the app underneath.',
@@ -274,9 +312,17 @@ en:{title:'TV Overlay – Control panel',demo:'Preview mode with sample data. Th
  transition:'Transition between images',T_none:'None',T_fade:'Fade',T_slide:'Slide',
  announce:'📣 Urgent message to the screen',anSend:'Send to screen',anHide:'Hide',anCallHint:'Quick phone page (one-tap queue calls) – add it to your home screen:',
  anStyle:'Style',A_center:'Card in the centre',A_top:'Top bar',A_fullscreen:'Full screen',anSecs:'Seconds on screen',anSize:'Text size:',
- anSound:'Chime',anSpeak:'Read aloud (if the box has a voice for the language)',anPresets:'Saved messages',anAddPreset:'+ Add saved message',anSent:'Sent ✔',preset:'Saved message '}};
+ anSound:'Chime',anSpeak:'Read aloud (if the box has a voice for the language)',anPresets:'Saved messages',anAddPreset:'+ Add saved message',anSent:'Sent ✔',preset:'Saved message ',
+ security:'🔒 Control panel password',pwOn:'The control panel is password protected.',pwOff:'⚠ No password – anyone on the network can control the screen.',
+ pwCurrent:'Current password',pwNew:'New password (at least 4 characters)',pwNew2:'Repeat new password',pwSet:'Save password',pwRemove:'Remove password',logout:'Log out',
+ pwHint:'Forgot it? The app screen on the TV has a "Reset control panel password" button. The quick phone page (/call) uses the same password.',
+ pwMismatch:'Passwords do not match',pwShort:'Password too short',pwWrong:'Current password is wrong',pwSaved:'Password saved ✔',pwRemoved:'Password removed',
+ loginTitle:'Control panel login',loginBtn:'Log in',loginBad:'Wrong password',password:'Password',
+ backup:'💾 Backup & restore',bkSettings:'Download settings backup',bkFull:'Download full backup (with files)',restore:'Restore from backup',
+ restoreHint:'Drop a backup file (ZIP) here or click to choose',bkHint:'Restoring replaces all settings; this box\'s folder choice and permissions are kept. To copy a setup to another box: download a full backup here and restore it there.',
+ confirmRestore:'Restore from {0}? All current settings will be replaced.',restored:'Restored ✔ files: ',restoreFail:'Restore failed: ',demoBk:'On the TV box the file downloads to your computer'}};
 const COLORS=['#ffaa28','#4fb6ff','#3ccf8e','#ff7ab6','#b48cff','#ffe066'];
-const DEMO={announcement:'',version:'demo',overlayPermission:true,storagePermission:false,visible:{z1:true,z2:true,z3:true},ip:'192.168.1.50',
+const DEMO={passwordEnabled:false,announcement:'',version:'demo',overlayPermission:true,storagePermission:false,visible:{z1:true,z2:true,z3:true},ip:'192.168.1.50',
   mediaDir:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',
   storages:[{index:0,kind:'internal',path:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',free:3.1e9,total:8e9}],fonts:[],
   update:{repo:'lroubinov/tv-overlay',hasToken:false,auto:true,current:4,latest:4,status:'up-to-date (4)'},
@@ -298,24 +344,80 @@ const cfg=()=>state.config, zone=()=>cfg().zones[sel];
 const isUrl=n=>/^https?:\/\//i.test(n), isYt=n=>/youtu\.?be/i.test(n);
 const opt=(v,label,cur)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(label)}</option>`;
 
+let TOKEN=''; try{ TOKEN=localStorage.getItem('tvo-token')||''; }catch(e){}
+function setToken(tk){ TOKEN=tk||''; try{ localStorage.setItem('tvo-token',TOKEN); }catch(e){} }
+let loginWait=null;
+async function api(u,o={}){
+  o.headers=Object.assign({},o.headers||{},{'X-Token':TOKEN});
+  const r=await fetch(u,o);
+  if(r.status===401){ await loginPrompt(); o.headers['X-Token']=TOKEN; return fetch(u,o); }
+  return r;
+}
+function loginPrompt(){
+  if(loginWait) return loginWait;
+  loginWait=new Promise(res=>{
+    const d=document.createElement('div'); d.className='modal';
+    d.innerHTML=`<form class="card" style="max-width:360px"><h2>${t('loginTitle')}</h2><label>${t('password')}</label>
+      <input type="password" id="lg_pw" autocomplete="current-password"><p class="muted" id="lg_msg"></p>
+      <button class="pri" style="width:100%">${t('loginBtn')}</button></form>`;
+    document.body.appendChild(d); const f=d.querySelector('form'), pw=d.querySelector('#lg_pw'); pw.focus();
+    f.onsubmit=async e=>{ e.preventDefault();
+      const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})});
+      if(r.ok){ setToken((await r.json()).token); d.remove(); loginWait=null; res(); }
+      else { d.querySelector('#lg_msg').textContent=t('loginBad'); pw.select(); } };
+  });
+  return loginWait;
+}
+const withT=u=>u+(u.includes('?')?'&':'?')+'t='+encodeURIComponent(TOKEN);
+
 function applyLang(){
   document.documentElement.lang=lang; document.documentElement.dir=lang==='he'?'rtl':'ltr';
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i)); $('lang').value=lang;
 }
 
 async function load(){
-  try{const r=await fetch('/api/state',{cache:'no-store'}); if(!r.ok) throw 0; state=await r.json(); demo=false;}
+  try{const r=await api('/api/state',{cache:'no-store'}); if(!r.ok) throw 0; state=await r.json(); demo=false;}
   catch(e){demo=true; state=JSON.parse(JSON.stringify(DEMO)); try{ const l=localStorage.getItem('tvo-lang'); if(l) state.config.lang=l; }catch(e){} }
   lang=cfg().lang==='en'?'en':'he'; applyLang();
   $('demo').style.display=demo?'block':'none';
   if(sel>=cfg().zones.length) sel=0;
-  fillTicker(); fillStorage(); fillUpdate(); fillAnnounce(); render();
+  fillTicker(); fillStorage(); fillUpdate(); fillAnnounce(); fillSecurity(); render();
+}
+function fillSecurity(){
+  const on=!!state.passwordEnabled;
+  $('pwStatus').textContent=on?t('pwOn'):t('pwOff'); $('pwStatus').style.color=on?'var(--ok)':'var(--acc)';
+  $('pwCurWrap').style.display=on?'block':'none'; $('pwRemove').style.display=on?'inline-block':'none'; $('logout').style.display=on?'inline-block':'none';
+}
+async function setPassword(remove){
+  const cur=$('pw_cur').value, n1=remove?'':$('pw_new').value, n2=remove?'':$('pw_new2').value;
+  if(!remove){ if(n1!==n2){ toast(t('pwMismatch'),true); return; } if(n1.length<4){ toast(t('pwShort'),true); return; } }
+  if(demo){ state.passwordEnabled=!remove; fillSecurity(); toast(remove?t('pwRemoved'):t('pwSaved')); return; }
+  const r=await api('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:cur,new:n1})});
+  if(r.status===403){ toast(t('pwWrong'),true); return; }
+  if(!r.ok){ toast(t('pwShort'),true); return; }
+  const j=await r.json(); setToken(j.token); state.passwordEnabled=j.enabled;
+  ['pw_cur','pw_new','pw_new2'].forEach(k=>$(k).value=''); fillSecurity(); toast(remove?t('pwRemoved'):t('pwSaved'));
+}
+function download(media){
+  if(demo){ toast(t('demoBk')); return; }
+  const a=document.createElement('a'); a.href=withT('/api/backup?media='+(media?1:0)); a.download=''; document.body.appendChild(a); a.click(); a.remove();
+}
+async function restoreFrom(f){
+  if(!f) return; if(!(await ask(t('confirmRestore',f.name)))) return;
+  if(demo){ toast(t('restored')+'0'); return; }
+  const r=await new Promise(res=>{ const x=new XMLHttpRequest(); x.open('PUT','/api/restore'); x.setRequestHeader('X-Token',TOKEN);
+    $('rbar').style.display='block';
+    x.upload.onprogress=e=>{ if(e.lengthComputable) $('rbar').firstElementChild.style.width=(e.loaded/e.total*100)+'%'; };
+    x.onload=()=>{ let j={}; try{ j=JSON.parse(x.responseText); }catch(e){} res({ok:x.status===200,j}); };
+    x.onerror=()=>res({ok:false,j:{error:t('connErr')}}); x.send(f); });
+  $('rbar').style.display='none';
+  if(r.ok){ toast(t('restored')+(r.j.files||0)); setTimeout(load,900); } else toast(t('restoreFail')+(r.j.error||''),true);
 }
 // refresh files / status from the TV without losing unsaved edits
 async function refresh(){
   if(demo) return;
-  try{ const r=await (await fetch('/api/state',{cache:'no-store'})).json();
-    ['files','fonts','storages','visible','overlayPermission','storagePermission','mediaDir','update'].forEach(k=>state[k]=r[k]);
+  try{ const r=await (await api('/api/state',{cache:'no-store'})).json();
+    ['files','fonts','storages','visible','overlayPermission','storagePermission','mediaDir','update','passwordEnabled'].forEach(k=>state[k]=r[k]); fillSecurity();
     const f=$('tk_font').value; fillTicker(); $('tk_font').value=f; fillStorage(); fillUpdate(); render(); }catch(e){}
 }
 
@@ -418,7 +520,7 @@ function renderList(){
   const files=state.files, inPl=z.playlist.filter(n=>isUrl(n)||files.some(f=>f.name===n));
   const rows=[...inPl.map(n=>isUrl(n)?{name:n,url:true,on:true}:{...files.find(f=>f.name===n),on:true}),...files.filter(f=>!inPl.includes(f.name)).map(f=>({...f,on:false}))];
   $('list').innerHTML=rows.length?rows.map(o=>{
-    const i=inPl.indexOf(o.name), url='/media/'+encodeURIComponent(o.name);
+    const i=inPl.indexOf(o.name), url=withT('/media/'+encodeURIComponent(o.name));
     const used=o.url?'':cfg().zones.filter(x=>x!==z&&x.playlist.includes(o.name)).map(x=>x.name).join(', ');
     const kind=o.url?(isYt(o.name)?t('yt'):t('web')):(o.video?t('video'):t('image'));
     const thumb=o.url?(isYt(o.name)?'▶ YT':'WEB'):(o.video?t('video'):(demo?t('image'):''));
@@ -479,7 +581,7 @@ function readAnnounce(){
 async function sendAnnounce(text){
   if(!text||!text.trim()) return;
   if(demo){ toast(t('anSent')); return; }
-  try{ readAnnounce(); await fetch('/api/announce',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim(),seconds:an().seconds,sound:an().sound,speak:an().speak})}); toast(t('anSent')); }
+  try{ readAnnounce(); await api('/api/announce',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim(),seconds:an().seconds,sound:an().sound,speak:an().speak})}); toast(t('anSent')); }
   catch(e){ toast(t('connErr'),true); }
 }
 
@@ -542,19 +644,24 @@ document.addEventListener('click',async e=>{
   else if(b.id==='addUrl'){ const u=$('urlIn').value.trim(); if(!/^https?:\/\/\S+$/i.test(u)){ toast(t('badUrl'),true); return; }
     if(!zone().playlist.includes(u)) zone().playlist.push(u); $('urlIn').value=''; render(); }
   else if(b.dataset.del!==undefined){ const n=b.dataset.del; if(!(await ask(t('confirmDelFile',n)))) return;
-    if(!demo) await fetch('/api/delete?name='+encodeURIComponent(n),{method:'POST'});
+    if(!demo) await api('/api/delete?name='+encodeURIComponent(n),{method:'POST'});
     state.files=state.files.filter(f=>f.name!==n); state.fonts=(state.fonts||[]).filter(f=>f!==n);
     cfg().zones.forEach(z=>z.playlist=z.playlist.filter(x=>x!==n)); fillStorage(); fillTicker(); render(); toast(t('deleted')); }
   else if(b.dataset.act){ const q=b.dataset.zone?'?zone='+encodeURIComponent(b.dataset.zone):'';
     if(demo){ cfg().zones.forEach(z=>{ if(!b.dataset.zone||z.id===b.dataset.zone) state.visible[z.id]=b.dataset.act==='show'; }); render(); return; }
-    await fetch('/api/'+b.dataset.act+q,{method:'POST'}); setTimeout(refresh,500); }
+    await api('/api/'+b.dataset.act+q,{method:'POST'}); setTimeout(refresh,500); }
   else if(b.id==='addText'){ cfg().ticker.texts.push(''); renderTexts(); }
   else if(b.dataset.txdel!==undefined){ cfg().ticker.texts.splice(+b.dataset.txdel,1); if(!cfg().ticker.texts.length) cfg().ticker.texts.push(''); renderTexts(); renderPreview(); }
   else if(b.id==='an_send'){ sendAnnounce($('an_text').value); }
-  else if(b.id==='an_hide'){ if(!demo) await fetch('/api/announce/hide',{method:'POST'}); }
+  else if(b.id==='an_hide'){ if(!demo) await api('/api/announce/hide',{method:'POST'}); }
   else if(b.id==='an_addPreset'){ an().presets.push(''); renderPresets(); }
   else if(b.dataset.apdel!==undefined){ an().presets.splice(+b.dataset.apdel,1); renderPresets(); }
   else if(b.dataset.apsend!==undefined){ sendAnnounce(an().presets[+b.dataset.apsend]); }
+  else if(b.id==='pwSet') setPassword(false);
+  else if(b.id==='pwRemove') setPassword(true);
+  else if(b.id==='logout'){ if(!demo) await api('/api/logout',{method:'POST'}); setToken(''); location.reload(); }
+  else if(b.id==='bkSettings') download(false);
+  else if(b.id==='bkFull') download(true);
   else if(b.id==='saveBtn') save();
   else if(b.id==='reloadBtn') load();
   else if(b.id==='grantBtn') grant();
@@ -566,7 +673,7 @@ document.addEventListener('click',async e=>{
 async function save(){
   readTicker(); readAnnounce(); const c=cfg(); c.ticker.texts=c.ticker.texts.map(s=>s.trim()).filter(Boolean);
   an().presets=an().presets.map(s=>s.trim()).filter(Boolean); renderPresets();
-  if(!demo){ const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
+  if(!demo){ const r=await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
     if(!r.ok){toast(t('saveErr'),true);return;} setTimeout(refresh,900); }
   if(!c.ticker.texts.length) c.ticker.texts.push(''); renderTexts();
   toast(t('saved'));
@@ -574,19 +681,19 @@ async function save(){
 async function grant(){
   if(demo){ toast(t('demoGrant')); return; }
   toast(t('grantWait'));
-  try{ const r=await (await fetch('/api/grant',{method:'POST'})).json();
+  try{ const r=await (await api('/api/grant',{method:'POST'})).json();
     toast(r.overlayPermission?t('grantOk'):t('grantFail')+r.result, !r.overlayPermission); setTimeout(refresh,800);
   }catch(e){ toast(t('connErr'),true); }
 }
 async function saveUpdate(show){
   const body={repo:$('up_repo').value.trim(),auto:$('up_auto').checked}; if($('up_token').value.trim()) body.token=$('up_token').value.trim();
-  if(!demo) await fetch('/api/update/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!demo) await api('/api/update/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(show) toast(t('saved')); if(!demo) setTimeout(refresh,400);
 }
 async function checkUpdate(){
   if(demo){ toast('up-to-date'); return; }
   await saveUpdate(false); toast(t('checking'));
-  try{ const r=await (await fetch('/api/update/check',{method:'POST'})).json(); toast(r.result,/ERROR|fail/i.test(r.result)); setTimeout(refresh,800); }
+  try{ const r=await (await api('/api/update/check',{method:'POST'})).json(); toast(r.result,/ERROR|fail/i.test(r.result)); setTimeout(refresh,800); }
   catch(e){ toast(t('connErr'),true); }
 }
 
@@ -598,7 +705,7 @@ async function pickDir(){
   async function show(path){
     let r;
     if(demo) r={path:path||'/storage/emulated/0',parent:path&&path!=='/storage/emulated/0'?'/storage/emulated/0':'',writable:true,dirs:path?[]:['Movies','Pictures','Download','Ads'],roots:['/storage/emulated/0'],storagePermission:false};
-    else { try{ r=await (await fetch('/api/browse?path='+encodeURIComponent(path||cfg().mediaPath||''))).json(); }catch(e){ toast(t('connErr'),true); close(); return; } }
+    else { try{ r=await (await api('/api/browse?path='+encodeURIComponent(path||cfg().mediaPath||''))).json(); }catch(e){ toast(t('connErr'),true); close(); return; } }
     d.innerHTML=`<div class="card"><h2>${t('pickTitle')}</h2>
       <div class="tabs">${r.roots.map(x=>`<button class="sm tab" data-go="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <code>${esc(r.path)}</code>${r.storagePermission?'':`<p class="muted" style="color:var(--bad)">${t('noPerm')}</p>`}
@@ -611,7 +718,7 @@ async function pickDir(){
     d.querySelector('#use').onclick=()=>{ if(!r.writable){ toast(t('notWritable'),true); return; } cfg().mediaPath=r.path; fillStorage(); close(); };
     d.querySelector('#mk').onclick=async()=>{ const n=d.querySelector('#newDir').value.trim(); if(!n) return;
       if(demo){ show(r.path+'/'+n); return; }
-      const m=await (await fetch('/api/mkdir?path='+encodeURIComponent(r.path)+'&name='+encodeURIComponent(n),{method:'POST'})).json();
+      const m=await (await api('/api/mkdir?path='+encodeURIComponent(r.path)+'&name='+encodeURIComponent(n),{method:'POST'})).json();
       if(m.ok) show(m.path); else toast(t('notWritable'),true); };
   }
   show('');
@@ -622,6 +729,14 @@ function ask(msg){ return new Promise(res=>{ const d=document.createElement('div
   d.innerHTML=`<div class="card" style="max-width:360px"><p>${esc(msg)}</p><div style="display:flex;gap:8px"><button class="pri">${t('yes')}</button><button>${t('cancel')}</button></div></div>`;
   const [y,n]=d.querySelectorAll('button'); y.onclick=()=>{d.remove();res(true);}; n.onclick=()=>{d.remove();res(false);};
   document.body.appendChild(d); y.focus(); }); }
+
+// restore drop zone
+{ const rd=$('restoreDrop');
+  rd.onclick=e=>{ if(e.target.tagName!=='INPUT') $('restoreFile').click(); };
+  $('restoreFile').onchange=e=>{ restoreFrom(e.target.files[0]); e.target.value=''; };
+  rd.ondragover=e=>{e.preventDefault();rd.classList.add('hover');};
+  rd.ondragleave=()=>rd.classList.remove('hover');
+  rd.ondrop=e=>{e.preventDefault();rd.classList.remove('hover');restoreFrom(e.dataTransfer.files[0]);}; }
 
 // uploads
 const drop=$('drop');
@@ -639,7 +754,7 @@ async function upload(files){
     if(demo){ if(isFont) state.fonts.push(f.name);
       else { const v=/\.(mp4|mkv|webm|mov|m4v|3gp)$/i.test(f.name); state.files.push({name:f.name,size:f.size,video:v}); if(!zone().playlist.includes(f.name)) zone().playlist.push(f.name);} continue; }
     await new Promise(res=>{ const x=new XMLHttpRequest();
-      x.open('PUT','/api/upload?name='+encodeURIComponent(f.name)); $('bar').style.display='block';
+      x.open('PUT','/api/upload?name='+encodeURIComponent(f.name)); x.setRequestHeader('X-Token',TOKEN); $('bar').style.display='block';
       x.upload.onprogress=e=>{ if(e.lengthComputable) $('bar').firstElementChild.style.width=(e.loaded/e.total*100)+'%'; };
       x.onload=x.onerror=()=>{ if(x.status!==200) toast(t('upFail')+f.name,true);
         else if(!isFont && !zone().playlist.includes(f.name)) zone().playlist.push(f.name);
