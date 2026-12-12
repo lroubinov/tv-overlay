@@ -22,6 +22,48 @@ public class Config {
     public boolean autoStart = true;
     public List<Zone> zones = new ArrayList<>();
     public Ticker ticker = new Ticker();
+    public Announce announce = new Announce();
+
+    // ------------------------------------------------------------------ urgent messages ("call number 23 to room 2")
+
+    public static class Announce {
+        /** center | top | fullscreen */
+        public String style = "center";
+        public int seconds = 15;
+        /** text size, % of screen height */
+        public int textPercent = 9;
+        public String bg = "#F0B00020";
+        public String color = "#FFFFFFFF";
+        public String font = "sans-serif";
+        public boolean sound = true;
+        /** read the text aloud (text-to-speech) */
+        public boolean speak = false;
+        /** saved quick messages */
+        public List<String> presets = new ArrayList<>();
+
+        JSONObject toJson() throws Exception {
+            JSONObject o = new JSONObject();
+            o.put("style", style); o.put("seconds", seconds); o.put("textPercent", textPercent);
+            o.put("bg", bg); o.put("color", color); o.put("font", font);
+            o.put("sound", sound); o.put("speak", speak); o.put("presets", toArr(presets));
+            return o;
+        }
+
+        static Announce fromJson(JSONObject o) {
+            Announce a = new Announce();
+            if (o == null) return a;
+            a.style = o.optString("style", a.style);
+            a.seconds = clamp(o.optInt("seconds", a.seconds), 2, 3600);
+            a.textPercent = clamp(o.optInt("textPercent", a.textPercent), 3, 30);
+            a.bg = o.optString("bg", a.bg);
+            a.color = o.optString("color", a.color);
+            a.font = o.optString("font", a.font);
+            a.sound = o.optBoolean("sound", a.sound);
+            a.speak = o.optBoolean("speak", a.speak);
+            a.presets = fromArr(o.optJSONArray("presets"));
+            return a;
+        }
+    }
 
     // ------------------------------------------------------------------ window ("zone")
 
@@ -54,6 +96,8 @@ public class Config {
         /** frame around the window, px at 1080p (0 = none) */
         public int borderWidth = 0;
         public String borderColor = "#FFFFFFFF";
+        /** between images / pages: none | fade | slide */
+        public String transition = "fade";
         /** file names in the media folder, or http(s) URLs (YouTube / web pages) */
         public List<String> playlist = new ArrayList<>();
 
@@ -67,6 +111,7 @@ public class Config {
             o.put("imageSeconds", imageSeconds); o.put("mute", mute);
             o.put("order", order); o.put("endMode", endMode); o.put("bg", bg); o.put("fit", fit);
             o.put("borderWidth", borderWidth); o.put("borderColor", borderColor);
+            o.put("transition", transition);
             o.put("playlist", toArr(playlist));
             return o;
         }
@@ -95,6 +140,7 @@ public class Config {
             z.fit = o.optString("fit", z.fit);
             z.borderWidth = clamp(o.optInt("borderWidth", 0), 0, 60);
             z.borderColor = o.optString("borderColor", z.borderColor);
+            z.transition = o.optString("transition", z.transition);
             z.playlist = fromArr(o.optJSONArray("playlist"));
             return z;
         }
@@ -168,6 +214,7 @@ public class Config {
             for (Zone z : zones) a.put(z.toJson());
             o.put("zones", a);
             o.put("ticker", ticker.toJson());
+            o.put("announce", announce.toJson());
         } catch (Exception ignored) { }
         return o;
     }
@@ -196,6 +243,7 @@ public class Config {
             String s = o.optString("tickerText", "").trim();
             if (!s.isEmpty()) c.ticker.texts.add(s);
         }
+        c.announce = Announce.fromJson(o.optJSONObject("announce"));
         if (c.zones.isEmpty()) c.zones.add(new Zone());
         return c;
     }

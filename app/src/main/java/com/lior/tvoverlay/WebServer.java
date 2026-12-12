@@ -173,6 +173,20 @@ public class WebServer extends Thread {
             svc.requestHide(q.get("zone"));
             sendJson(out, ok());
 
+        } else if (method.equals("POST") && path.equals("/api/announce")) {
+            JSONObject o = new JSONObject(new String(readBody(in, len, 100_000), StandardCharsets.UTF_8));
+            svc.requestAnnounce(o.optString("text", ""), o.optInt("seconds", 0),
+                    o.has("sound") ? o.optBoolean("sound") : null,
+                    o.has("speak") ? o.optBoolean("speak") : null);
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/announce/hide")) {
+            svc.requestAnnounceHide();
+            sendJson(out, ok());
+
+        } else if (method.equals("GET") && path.equals("/call")) {
+            send(out, 200, "text/html; charset=utf-8", readAsset("call.html"));
+
         } else if (method.equals("POST") && path.equals("/api/grant")) {
             String r = AdbSelfGrant.run(svc);
             svc.updateConfig(svc.getConfig().copy());   // re-apply with new permissions
@@ -242,6 +256,7 @@ public class WebServer extends Thread {
                 .put("auto", us.auto).put("current", Updater.currentBuild(svc))
                 .put("latest", Updater.latestBuild).put("status", Updater.lastStatus));
         o.put("ip", NetUtil.localIp());
+        o.put("announcement", svc.currentAnnouncement());
         return o;
     }
 

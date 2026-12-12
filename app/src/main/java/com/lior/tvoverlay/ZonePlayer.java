@@ -66,7 +66,8 @@ public class ZonePlayer {
     private Band band = new Band();
 
     private final FrameLayout box;
-    private final ImageView image;
+    private ImageView image;        // the image on screen
+    private ImageView imageBack;    // the next image (for cross-fade / slide)
     private final VideoView video;
     private WebView web;
     private boolean added = false;
@@ -101,9 +102,15 @@ public class ZonePlayer {
         this.host = host;
 
         box = new FrameLayout(ctx);
+        box.setClipChildren(true);
+        box.setClipToPadding(true);
+        imageBack = new ImageView(ctx);
         image = new ImageView(ctx);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        box.addView(image, new FrameLayout.LayoutParams(-1, -1));
+        for (ImageView iv : new ImageView[]{imageBack, image}) {
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            box.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        }
+        imageBack.setVisibility(View.GONE);
 
         video = new VideoView(ctx);
         // Do NOT take audio focus – otherwise VLC / STINGTV would pause.
@@ -207,8 +214,10 @@ public class ZonePlayer {
         if (bw > 0) d.setStroke(bw, TickerPlayer.parseColor(z.borderColor, Color.WHITE));
         box.setBackground(d);
         box.setPadding(bw, bw, bw, bw);
-        image.setScaleType("cover".equals(z.fit) ? ImageView.ScaleType.CENTER_CROP
-                : ImageView.ScaleType.FIT_CENTER);
+        ImageView.ScaleType st = "cover".equals(z.fit) ? ImageView.ScaleType.CENTER_CROP
+                : ImageView.ScaleType.FIT_CENTER;
+        image.setScaleType(st);
+        imageBack.setScaleType(st);
         if (web != null) web.setBackgroundColor(bgColor);
     }
 
@@ -347,7 +356,7 @@ public class ZonePlayer {
     private void hide() {
         h.removeCallbacks(nextRun);
         video.stopPlayback();
-        image.setImageDrawable(null);
+        resetImages();
         if (web != null) {
             web.loadUrl("about:blank");
             web.setVisibility(View.GONE);
@@ -396,19 +405,24 @@ public class ZonePlayer {
             video.setVideoPath(it.file.getAbsolutePath());
             video.start();
         } else if (it.file != null) {
+            boolean wasImage = image.getVisibility() == View.VISIBLE && image.getDrawable() != null;
             showOnly(image);
             int[] s = OverlayService.screenSize(wm);
             int bw = box.getWidth() > 0 ? box.getWidth() : s[0];
             int bh = box.getHeight() > 0 ? box.getHeight() : s[1];
-            try {
-                image.setImageBitmap(decode(it.file, bw, bh));
-            } catch (Throwable t) {
-                image.setImageDrawable(null);
+            Bitmap bmp = null;
+            try { bmp = decode(it.file, bw, bh); } catch (Throwable ignored) { }
+            if (wasImage && !"none".equals(z.transition)) {
+                transitionTo(bmp, bw);
+            } else {
+                image.setImageBitmap(bmp);
+                if (!wasImage) fadeIn(image);
             }
             if (!single || pendingHideNeedsTimer()) h.postDelayed(nextRun, z.imageSeconds * 1000L);
         } else {
             ensureWeb();
             showOnly(web);
+            fadeIn(web);
             if (it.yt != null) {
                 web.loadUrl(it.yt);                      // ends via TVO.ended()
             } else {
@@ -423,9 +437,60 @@ public class ZonePlayer {
         return isInterval() && "playlistEnd".equals(z.endMode);
     }
 
+    // ------------------------------------------------------------------ transitions
+
+    private static final long ANIM_MS = 700;
+
+    private void resetImages() {
+        for (ImageView iv : new ImageView[]{image, imageBack}) {
+            iv.animate().cancel();
+            iv.setAlpha(1f);
+            iv.setTranslationX(0f);
+            iv.setImageDrawable(null);
+        }
+        imageBack.setVisibility(View.GONE);
+    }
+
+    private void fadeIn(View v) {
+        if (z == null || "none".equals(z.transition)) return;
+        v.animate().cancel();
+        v.setAlpha(0f);
+        v.animate().alpha(1f).setDuration(ANIM_MS).start();
+    }
+
+    /** cross-fade or slide from the image on screen to the next one */
+    private void transitionTo(Bitmap next, int width) {
+        final ImageView front = image, back = imageBack;
+        front.animate().cancel();
+        back.animate().cancel();
+        back.setImageBitmap(next);
+        back.setVisibility(View.VISIBLE);
+        back.bringToFront();
+        boolean slide = "slide".equals(z.transition);
+        if (slide) {
+            back.setAlpha(1f);
+            back.setTranslationX(width);
+            back.animate().translationX(0f).setDuration(ANIM_MS).start();
+            front.animate().translationX(-width).setDuration(ANIM_MS).start();
+        } else {
+            back.setAlpha(0f);
+            back.setTranslationX(0f);
+            back.animate().alpha(1f).setDuration(ANIM_MS).start();
+            front.animate().alpha(0f).setDuration(ANIM_MS).start();
+        }
+        h.postDelayed(() -> {
+            front.setImageDrawable(null);
+            front.setVisibility(View.GONE);
+            front.setAlpha(1f);
+            front.setTranslationX(0f);
+        }, ANIM_MS + 30);
+        image = back;      // swap roles
+        imageBack = front;
+    }
+
     private void showOnly(View v) {
+        if (v != image) resetImages();
         image.setVisibility(v == image ? View.VISIBLE : View.GONE);
-        if (v != image) image.setImageDrawable(null);
         if (v != video) {
             video.stopPlayback();
             video.setVisibility(View.GONE);

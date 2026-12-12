@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<title>TV Overlay – Call</title>
+<style>
+  :root{--bg:#12151f;--card:#1b2030;--line:#2b3247;--txt:#e8ebf3;--mut:#9aa3b8;--acc:#ffaa28;--red:#c62835;--ok:#3ccf8e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:16px;max-width:560px;margin-inline:auto}
+  h1{font-size:20px;margin:4px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  label{display:block;color:var(--mut);font-size:13px;margin:8px 0 4px}
+  input,textarea,select{width:100%;font:inherit;font-size:18px;color:var(--txt);background:#121624;border:1px solid var(--line);border-radius:10px;padding:10px}
+  button{font:inherit;border:0;border-radius:12px;padding:14px;background:#2b3247;color:var(--txt);cursor:pointer;min-height:48px}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  .send{width:100%;background:var(--red);color:#fff;font-size:20px;font-weight:700;margin-top:10px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px}
+  .presets button{flex:1 1 45%;background:#202740;text-align:start}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--txt)}
+  .chk input{width:22px;height:22px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#0b2a1c;padding:10px 18px;border-radius:10px;font-weight:600;display:none}
+  .now{color:var(--acc);font-weight:600}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<h1>📣 <span data-i="title"></span></h1>
+
+<div class="card">
+  <label data-i="queue"></label>
+  <div class="row">
+    <input type="number" id="num" inputmode="numeric" data-ph="numPh">
+    <input type="text" id="room" data-ph="roomPh">
+  </div>
+  <button class="send" id="sendQ" data-i="sendQ"></button>
+</div>
+
+<div class="card">
+  <label data-i="free"></label>
+  <textarea id="txt" rows="2" dir="auto"></textarea>
+  <div class="row" style="margin-top:8px">
+    <div><label data-i="secs"></label><input type="number" id="secs" min="2" value="15"></div>
+    <div>
+      <label class="chk"><input type="checkbox" id="sound" checked> <span data-i="sound"></span></label>
+      <label class="chk"><input type="checkbox" id="speak"> <span data-i="speak"></span></label>
+    </div>
+  </div>
+  <button class="send" id="sendT" data-i="send"></button>
+</div>
+
+<div class="card">
+  <label data-i="presets"></label>
+  <div class="presets" id="presets"></div>
+</div>
+
+<div class="card">
+  <div id="now" class="now"></div>
+  <button id="hide" style="width:100%;margin-top:8px" data-i="hide"></button>
+  <p style="font-size:13px;color:var(--mut)"><a href="/" data-i="panel"></a></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const T={he:{title:'הודעה דחופה למסך',queue:'קריאה לתור',numPh:'מספר',roomPh:'חדר / עמדה',sendQ:'📣 קרא למספר',free:'הודעה חופשית',secs:'כמה שניות להציג',
+  sound:'צליל',speak:'הקראה בקול',send:'📣 שלח למסך',presets:'הודעות שמורות (לחיצה שולחת)',hide:'הסתר הודעה מהמסך',panel:'ללוח הניהול המלא',
+  now:'על המסך עכשיו: ',sent:'נשלח למסך ✔',err:'שגיאה בחיבור לממיר',fmt:(n,r)=>r?`מספר ${n} – נא לגשת ל${/^\d+$/.test(r)?'חדר '+r:r}`:`מספר ${n} – נא לגשת`,none:'אין הודעות שמורות. מוסיפים אותן בלוח הניהול.'},
+ en:{title:'Urgent message to the screen',queue:'Queue call',numPh:'Number',roomPh:'Room / desk',sendQ:'📣 Call number',free:'Free text',secs:'Seconds on screen',
+  sound:'Chime',speak:'Read aloud',send:'📣 Send to screen',presets:'Saved messages (tap to send)',hide:'Remove message from screen',panel:'Open the full control panel',
+  now:'On screen now: ',sent:'Sent ✔',err:'Cannot reach the TV box',fmt:(n,r)=>r?`Number ${n} – please go to ${/^\d+$/.test(r)?'room '+r:r}`:`Number ${n} – please come in`,none:'No saved messages yet. Add them in the control panel.'}};
+let lang='he', st=null;
+const $=id=>document.getElementById(id);
+const t=k=>T[lang][k];
+function applyLang(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+}
+function toast(s,bad){const e=$('toast');e.textContent=s;e.style.background=bad?'#c62835':'#3ccf8e';e.style.color=bad?'#fff':'#0b2a1c';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500);}
+async function load(){
+  try{ st=await (await fetch('/api/state',{cache:'no-store'})).json(); }catch(e){ st=null; }
+  const a=(st&&st.config.announce)||{presets:[],seconds:15,sound:true,speak:false};
+  lang=st&&st.config.lang==='en'?'en':'he'; applyLang();
+  $('secs').value=a.seconds; $('sound').checked=a.sound; $('speak').checked=a.speak;
+  const ps=a.presets||[];
+  $('presets').innerHTML=ps.length?ps.map((p,i)=>`<button data-p="${i}" dir="auto"></button>`).join(''):`<p style="color:var(--mut);margin:0">${t('none')}</p>`;
+  document.querySelectorAll('[data-p]').forEach(b=>{ b.textContent=ps[+b.dataset.p]; b.onclick=()=>send(ps[+b.dataset.p]); });
+  $('now').textContent=st&&st.announcement?t('now')+st.announcement:'';
+}
+async function send(text){
+  if(!text||!text.trim()) return;
+  try{ const r=await fetch('/api/announce',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:text.trim(),seconds:parseInt($('secs').value)||0,sound:$('sound').checked,speak:$('speak').checked})});
+    if(!r.ok) throw 0; toast(t('sent')); setTimeout(load,500);
+  }catch(e){ toast(t('err'),true); }
+}
+$('sendQ').onclick=()=>{ const n=$('num').value.trim(); if(!n){ $('num').focus(); return; } send(t('fmt')(n,$('room').value.trim())); };
+$('sendT').onclick=()=>send($('txt').value);
+$('hide').onclick=async()=>{ try{ await fetch('/api/announce/hide',{method:'POST'}); toast('✔'); setTimeout(load,400);}catch(e){ toast(t('err'),true);} };
+load();
+}
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@ The app UI and the web control panel are available in **Hebrew and English**.
   - In the panel you **drag windows** on the screen preview and resize them from the corner handle.
 - **Playlist content:** images, videos, **YouTube** (a video or a whole playlist) and web pages.
 - **Play order:** in order or shuffle.
+- **Transitions** between images and pages: fade, slide or none (per window).
 - **Schedule:** always on, or on/off (e.g. 30 s every 5 min). Options for when to disappear:
   exactly on time, on time but finish the running video, or after one round of the playlist.
 - **Look:**
@@ -24,6 +25,9 @@ The app UI and the web control panel are available in **Hebrew and English**.
   - **Separator line** between the bar and the picture.
   - System fonts, or upload your own TTF/OTF (e.g. Heebo).
   - Hebrew enters from the left, Latin text from the right.
+- **Urgent messages from your phone:** a big pop-up above everything, with a chime and optional read-aloud (text-to-speech).
+  - Saved one-tap messages.
+  - Quick queue-call page at `http://<TV-box-IP>:8080/call`: type a number and a room, then tap *Call number*. Add it to your phone's home screen.
 - **Storage:** TV box internal storage, a USB drive or SD card, or **any folder you pick** with the built-in folder browser.
 - **No PC needed for permissions.** The app uses the box's own ADB (127.0.0.1:5555) to grant itself:
   - display over other apps
@@ -87,6 +91,8 @@ and you would have to uninstall before installing a new build.
 | `OverlayService.java` | Foreground service: runs all windows, the ticker and the web server |
 | `ZonePlayer.java` | One window: playlist, order, schedule, frame, video/image/YouTube/web. It never takes audio focus, so VLC keeps playing |
 | `TickerPlayer.java` | Ticker: rotating messages, fonts, separator line |
+| `AnnouncePlayer.java` | Urgent pop-up messages: chime, text-to-speech |
+| `assets/call.html` | Phone page for queue calls and urgent messages |
 | `WebServer.java` | Tiny dependency-free HTTP server and API |
 | `assets/panel.html` | Control panel (Hebrew / English) |
 | `assets/yt.html` | YouTube IFrame player that reports when a video or playlist ends |
@@ -102,6 +108,8 @@ POST /api/config                       settings JSON
 PUT  /api/upload?name=a.mp4            upload a file (raw body); .ttf/.otf go to fonts
 POST /api/delete?name=a.mp4
 POST /api/show[?zone=ID]   |  POST /api/hide[?zone=ID]
+POST /api/announce                     {"text":"Number 23 – room 2","seconds":15,"sound":true,"speak":false}
+POST /api/announce/hide
 POST /api/grant                        grant permissions via local ADB
 GET  /api/browse?path=…    |  POST /api/mkdir?path=…&name=…
 POST /api/update/settings              {"repo":"owner/repo","token":"…","auto":true}

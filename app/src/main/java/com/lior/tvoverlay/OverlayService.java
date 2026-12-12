@@ -45,6 +45,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
     private WindowManager wm;
     private final List<ZonePlayer> players = new ArrayList<>();
     private TickerPlayer ticker;
+    private AnnouncePlayer announce;
 
     private volatile Config cfg;
     private File configFile;
@@ -65,6 +66,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
         startAsForeground();
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         ticker = new TickerPlayer(this, wm, h, fontsDir);
+        announce = new AnnouncePlayer(this, wm, h, fontsDir);
 
         server = new WebServer(this, PORT);
         server.start();
@@ -89,6 +91,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
         h.removeCallbacksAndMessages(null);
         for (ZonePlayer p : players) p.destroy();
         if (ticker != null) ticker.stop();
+        if (announce != null) announce.release();
         Updater.stopSchedule();
         if (server != null) server.shutdown();
         super.onDestroy();
@@ -141,6 +144,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
     @Override
     public void onWindowAdded() {
         ticker.raise();
+        announce.raise();
     }
 
     private void showZone(String id) {
@@ -293,6 +297,22 @@ public class OverlayService extends Service implements ZonePlayer.Host {
 
     public void fontsChanged() {
         h.post(this::applyConfig);
+    }
+
+    public void requestAnnounce(String text, int seconds, Boolean sound, Boolean speak) {
+        h.post(() -> {
+            Config.Announce a = cfg.announce;
+            announce.show(a, text, seconds, sound != null ? sound : a.sound, speak != null ? speak : a.speak);
+            announce.raise();
+        });
+    }
+
+    public void requestAnnounceHide() {
+        h.post(() -> announce.hide());
+    }
+
+    public String currentAnnouncement() {
+        return announce == null ? "" : announce.currentText;
     }
 
     public void requestShow(String zoneId) {

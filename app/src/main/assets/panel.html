@@ -148,6 +148,36 @@
   </section>
 
   <section class="card full">
+    <h2 data-i="announce"></h2>
+    <div class="row" style="grid-template-columns:minmax(0,1fr) auto auto">
+      <input type="text" id="an_text" dir="auto">
+      <button class="pri" id="an_send" style="background:#c62835;color:#fff" data-i="anSend"></button>
+      <button id="an_hide" data-i="anHide"></button>
+    </div>
+    <p class="muted"><span data-i="anCallHint"></span> <code id="callUrl"></code></p>
+    <div class="row">
+      <div>
+        <div class="row">
+          <div><label data-i="anStyle"></label><select id="an_style"><option value="center" data-i="A_center"></option><option value="top" data-i="A_top"></option><option value="fullscreen" data-i="A_fullscreen"></option></select></div>
+          <div><label data-i="anSecs"></label><input type="number" id="an_seconds" min="2"></div>
+        </div>
+        <label><span data-i="anSize"></span> <b id="v_anSize"></b></label><input type="range" id="an_textPercent" min="4" max="20">
+        <div class="row">
+          <div><label data-i="bgColor"></label><input type="color" id="an_bgc"></div>
+          <div><label data-i="textColor"></label><input type="color" id="an_color"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="an_sound"> <span data-i="anSound"></span></label>
+        <label class="chk"><input type="checkbox" id="an_speak"> <span data-i="anSpeak"></span></label>
+      </div>
+      <div>
+        <label data-i="anPresets"></label>
+        <div id="an_presets"></div>
+        <button class="sm" id="an_addPreset" style="margin-top:8px" data-i="anAddPreset"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card full">
     <h2 data-i="update"></h2>
     <div class="row">
       <div><label data-i="repo"></label><input type="text" id="up_repo" dir="ltr"></div>
@@ -202,7 +232,11 @@ he:{title:'TV Overlay – לוח ניהול',demo:'מצב תצוגה מקדימ�
  pickTitle:'בחירת תיקייה לקבצים',up1:'⬆ תיקייה למעלה',choose:'✔ בחר את התיקייה הזו',mkdir:'+ תיקייה חדשה',newDirName:'שם התיקייה החדשה',
  noPerm:'אין הרשאת אחסון – לחץ "הפעל הרשאה" למעלה.',notWritable:'אין הרשאת כתיבה בתיקייה הזו',resetDir:'חזרה לתיקיית האפליקציה',
  curBuild:'גרסה מותקנת: ',latest:' · אחרונה ב-GitHub: ',status:' · מצב: ',checking:'בודק עדכונים…',fontsUp:'גופנים שהועלו',
- S_sans:'רגיל (Sans)',S_med:'בינוני',S_black:'שחור עבה',S_cond:'צר',S_serif:'סריף',S_mono:'רוחב קבוע',hasToken:'(טוקן שמור – השאר ריק כדי לא לשנות)'},
+ S_sans:'רגיל (Sans)',S_med:'בינוני',S_black:'שחור עבה',S_cond:'צר',S_serif:'סריף',S_mono:'רוחב קבוע',hasToken:'(טוקן שמור – השאר ריק כדי לא לשנות)',
+ transition:'מעבר בין תמונות',T_none:'בלי',T_fade:'דהייה (Fade)',T_slide:'החלקה (Slide)',
+ announce:'📣 הודעה דחופה למסך',anSend:'שלח למסך',anHide:'הסתר',anCallHint:'דף מהיר לטלפון (קריאה לתור בלחיצה), שמור אותו במסך הבית:',
+ anStyle:'סגנון',A_center:'כרטיס במרכז',A_top:'פס עליון',A_fullscreen:'מסך מלא',anSecs:'שניות על המסך',anSize:'גודל טקסט:',
+ anSound:'צליל התראה',anSpeak:'הקראה בקול (אם יש קול עברי בממיר)',anPresets:'הודעות שמורות',anAddPreset:'+ הוסף הודעה שמורה',anSent:'נשלח למסך ✔',preset:'הודעה שמורה '},
 en:{title:'TV Overlay – Control panel',demo:'Preview mode with sample data. The real panel opens from the TV box at http://TV-IP:8080',
  grant:'Grant permission',showAll:'Show all',hideAll:'Hide all',preview:'Screen preview – drag to move',
  previewHint:'Drag a window to move it; pull the white square in its corner to resize. The remote keeps controlling the app underneath.',
@@ -236,9 +270,13 @@ en:{title:'TV Overlay – Control panel',demo:'Preview mode with sample data. Th
  pickTitle:'Choose media folder',up1:'⬆ Parent folder',choose:'✔ Use this folder',mkdir:'+ New folder',newDirName:'New folder name',
  noPerm:'No storage permission – press "Grant permission" at the top.',notWritable:'This folder is not writable',resetDir:'Back to the app folder',
  curBuild:'Installed build: ',latest:' · latest on GitHub: ',status:' · status: ',checking:'Checking for updates…',fontsUp:'Uploaded fonts',
- S_sans:'Regular (Sans)',S_med:'Medium',S_black:'Black',S_cond:'Condensed',S_serif:'Serif',S_mono:'Monospace',hasToken:'(token saved – leave empty to keep it)'}};
+ S_sans:'Regular (Sans)',S_med:'Medium',S_black:'Black',S_cond:'Condensed',S_serif:'Serif',S_mono:'Monospace',hasToken:'(token saved – leave empty to keep it)',
+ transition:'Transition between images',T_none:'None',T_fade:'Fade',T_slide:'Slide',
+ announce:'📣 Urgent message to the screen',anSend:'Send to screen',anHide:'Hide',anCallHint:'Quick phone page (one-tap queue calls) – add it to your home screen:',
+ anStyle:'Style',A_center:'Card in the centre',A_top:'Top bar',A_fullscreen:'Full screen',anSecs:'Seconds on screen',anSize:'Text size:',
+ anSound:'Chime',anSpeak:'Read aloud (if the box has a voice for the language)',anPresets:'Saved messages',anAddPreset:'+ Add saved message',anSent:'Sent ✔',preset:'Saved message '}};
 const COLORS=['#ffaa28','#4fb6ff','#3ccf8e','#ff7ab6','#b48cff','#ffe066'];
-const DEMO={version:'demo',overlayPermission:true,storagePermission:false,visible:{z1:true,z2:true,z3:true},ip:'192.168.1.50',
+const DEMO={announcement:'',version:'demo',overlayPermission:true,storagePermission:false,visible:{z1:true,z2:true,z3:true},ip:'192.168.1.50',
   mediaDir:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',
   storages:[{index:0,kind:'internal',path:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',free:3.1e9,total:8e9}],fonts:[],
   update:{repo:'lroubinov/tv-overlay',hasToken:false,auto:true,current:4,latest:4,status:'up-to-date (4)'},
@@ -247,6 +285,7 @@ const DEMO={version:'demo',overlayPermission:true,storagePermission:false,visibl
     zones:[{id:'z1',name:'Ads',enabled:true,layout:'corner',position:'br',sizePercent:30,x:60,y:55,w:35,h:35,opacity:100,mode:'interval',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'shuffle',endMode:'videoEnd',bg:'#FF000000',fit:'contain',borderWidth:4,borderColor:'#FFFFAA28',playlist:['winter-sale.jpg','promo.mp4']},
            {id:'z2',name:'Logo',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:4,w:10,h:14,opacity:90,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'transparent',fit:'contain',borderWidth:0,borderColor:'#FFFFFFFF',playlist:['logo.png']},
            {id:'z3',name:'YouTube',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:50,w:26,h:30,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'#FF000000',fit:'contain',borderWidth:2,borderColor:'#FFFFFFFF',playlist:['https://www.youtube.com/watch?v=example']}],
+    announce:{style:'center',seconds:15,textPercent:9,bg:'#F0B00020',color:'#FFFFFFFF',font:'sans-serif',sound:true,speak:false,presets:['מספר 23 – נא לגשת לחדר 2','הרופא יתפנה בעוד כמה דקות']},
     ticker:{enabled:true,texts:['ברוכים הבאים!','מבצע השבוע – 20% הנחה','שאלו את הצוות על המבצעים'],position:'bottom',heightPercent:7,fontSizePercent:60,font:'sans-serif',bold:true,speed:120,color:'#FFFFFF',bg:'#CC000000',gapSeconds:1,separatorWidth:3,separatorColor:'#FFFFAA28'}}};
 const SYSFONTS=[['sans-serif','S_sans'],['sans-serif-medium','S_med'],['sans-serif-black','S_black'],['sans-serif-condensed','S_cond'],['serif','S_serif'],['monospace','S_mono']];
 const LAYOUTS=['corner','side','bottom','top','fullscreen','custom'];
@@ -270,7 +309,7 @@ async function load(){
   lang=cfg().lang==='en'?'en':'he'; applyLang();
   $('demo').style.display=demo?'block':'none';
   if(sel>=cfg().zones.length) sel=0;
-  fillTicker(); fillStorage(); fillUpdate(); render();
+  fillTicker(); fillStorage(); fillUpdate(); fillAnnounce(); render();
 }
 // refresh files / status from the TV without losing unsaved edits
 async function refresh(){
@@ -303,6 +342,9 @@ function renderZoneEd(){
     <div class="row">
       <div><label>${t('borderColor')}</label><input type="color" id="borderColor" value="${hex6(z.borderColor,'#ffffff')}"></div>
       <div><label>${t('fit')}</label><select data-z="fit">${['contain','cover'].map(f=>opt(f,t('F_'+f),z.fit)).join('')}</select></div>
+    </div>
+    <div class="row">
+      <div><label>${t('transition')}</label><select data-z="transition">${['none','fade','slide'].map(x=>opt(x,t('T_'+x),z.transition||'fade')).join('')}</select></div><div></div>
     </div>
     <div class="row">
       <div><label>${t('when')}</label><select data-z="mode">${opt('always',t('always'),z.mode)}${opt('interval',t('interval'),z.mode)}</select></div>
@@ -415,6 +457,32 @@ function readTicker(){
   $('v_speed').textContent=tk.speed; $('v_bga').textContent=$('tk_bga').value+'%'; $('v_sep').textContent=tk.separatorWidth+'px';
 }
 
+// ---------- urgent messages
+function an(){ if(!cfg().announce) cfg().announce={style:'center',seconds:15,textPercent:9,bg:'#F0B00020',color:'#FFFFFFFF',font:'sans-serif',sound:true,speak:false,presets:[]}; return cfg().announce; }
+function fillAnnounce(){
+  const a=an();
+  $('an_style').value=a.style; $('an_seconds').value=a.seconds; $('an_textPercent').value=a.textPercent;
+  $('an_bgc').value=hex6(a.bg,'#b00020'); $('an_color').value=hex6(a.color,'#ffffff');
+  $('an_sound').checked=a.sound; $('an_speak').checked=a.speak; $('v_anSize').textContent=a.textPercent+'%';
+  $('callUrl').textContent='http://'+(state.ip||'IP')+':8080/call';
+  renderPresets();
+}
+function renderPresets(){
+  $('an_presets').innerHTML=an().presets.map((p,i)=>`<div class="txtrow"><input type="text" dir="auto" data-ap="${i}" value="${esc(p)}" placeholder="${t('preset')}${i+1}"><button class="sm" data-apsend="${i}" aria-label="${t('anSend')}">📣</button><button class="sm" data-apdel="${i}" aria-label="${t('del')}">✕</button></div>`).join('');
+}
+function readAnnounce(){
+  const a=an();
+  a.style=$('an_style').value; a.seconds=parseInt($('an_seconds').value)||15; a.textPercent=parseInt($('an_textPercent').value)||9;
+  a.bg='#F0'+$('an_bgc').value.slice(1).toUpperCase(); a.color='#FF'+$('an_color').value.slice(1).toUpperCase();
+  a.sound=$('an_sound').checked; a.speak=$('an_speak').checked; $('v_anSize').textContent=a.textPercent+'%';
+}
+async function sendAnnounce(text){
+  if(!text||!text.trim()) return;
+  if(demo){ toast(t('anSent')); return; }
+  try{ readAnnounce(); await fetch('/api/announce',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim(),seconds:an().seconds,sound:an().sound,speak:an().speak})}); toast(t('anSent')); }
+  catch(e){ toast(t('connErr'),true); }
+}
+
 // ---------- storage & update
 function fillStorage(){
   const custom=!!(cfg().mediaPath||'').trim();
@@ -443,7 +511,9 @@ function render(){
 // ---------- events
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.id==='lang'){ lang=el.value; cfg().lang=lang; try{localStorage.setItem('tvo-lang',lang);}catch(err){} applyLang(); fillTicker(); fillStorage(); fillUpdate(); render(); return; }
+  if(el.id==='lang'){ lang=el.value; cfg().lang=lang; try{localStorage.setItem('tvo-lang',lang);}catch(err){} applyLang(); fillTicker(); fillStorage(); fillUpdate(); renderPresets(); render(); return; }
+  if(el.dataset.ap!==undefined){ an().presets[+el.dataset.ap]=el.value; return; }
+  if(el.id&&el.id.startsWith('an_')&&el.id!=='an_text'){ readAnnounce(); return; }
   if(el.dataset.z){ const k=el.dataset.z, z=zone();
     z[k]=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?(parseInt(el.value)||0):el.value;
     if(el.type==='range'){ const b=el.previousElementSibling&&el.previousElementSibling.querySelector('b'); if(b) b.textContent=el.value+(k==='borderWidth'?'px':'%'); renderPreview(); }
@@ -464,7 +534,7 @@ document.addEventListener('click',async e=>{
   if(b.closest('.modal')) return;
   if(b.dataset.tab!==undefined){ sel=+b.dataset.tab; render(); }
   else if(b.id==='addZone'){ const n=cfg().zones.length+1;
-    cfg().zones.push({id:'z'+Date.now().toString(36),name:(lang==='he'?'חלון ':'Window ')+n,enabled:true,layout:'custom',position:'br',sizePercent:25,x:5,y:8,w:25,h:25,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'#FF000000',fit:'contain',borderWidth:0,borderColor:'#FFFFFFFF',playlist:[]});
+    cfg().zones.push({id:'z'+Date.now().toString(36),name:(lang==='he'?'חלון ':'Window ')+n,enabled:true,layout:'custom',position:'br',sizePercent:25,x:5,y:8,w:25,h:25,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'#FF000000',fit:'contain',borderWidth:0,borderColor:'#FFFFFFFF',transition:'fade',playlist:[]});
     sel=cfg().zones.length-1; render(); }
   else if(b.id==='delZone'){ if(await ask(t('confirmDelWin',zone().name))){ cfg().zones.splice(sel,1); sel=0; render(); } }
   else if(b.dataset.mv!==undefined){ const z=zone(), i=+b.dataset.mv, j=i+(+b.dataset.d); if(j>=0&&j<z.playlist.length){ [z.playlist[i],z.playlist[j]]=[z.playlist[j],z.playlist[i]]; render(); } }
@@ -480,6 +550,11 @@ document.addEventListener('click',async e=>{
     await fetch('/api/'+b.dataset.act+q,{method:'POST'}); setTimeout(refresh,500); }
   else if(b.id==='addText'){ cfg().ticker.texts.push(''); renderTexts(); }
   else if(b.dataset.txdel!==undefined){ cfg().ticker.texts.splice(+b.dataset.txdel,1); if(!cfg().ticker.texts.length) cfg().ticker.texts.push(''); renderTexts(); renderPreview(); }
+  else if(b.id==='an_send'){ sendAnnounce($('an_text').value); }
+  else if(b.id==='an_hide'){ if(!demo) await fetch('/api/announce/hide',{method:'POST'}); }
+  else if(b.id==='an_addPreset'){ an().presets.push(''); renderPresets(); }
+  else if(b.dataset.apdel!==undefined){ an().presets.splice(+b.dataset.apdel,1); renderPresets(); }
+  else if(b.dataset.apsend!==undefined){ sendAnnounce(an().presets[+b.dataset.apsend]); }
   else if(b.id==='saveBtn') save();
   else if(b.id==='reloadBtn') load();
   else if(b.id==='grantBtn') grant();
@@ -489,7 +564,8 @@ document.addEventListener('click',async e=>{
 });
 
 async function save(){
-  readTicker(); const c=cfg(); c.ticker.texts=c.ticker.texts.map(s=>s.trim()).filter(Boolean);
+  readTicker(); readAnnounce(); const c=cfg(); c.ticker.texts=c.ticker.texts.map(s=>s.trim()).filter(Boolean);
+  an().presets=an().presets.map(s=>s.trim()).filter(Boolean); renderPresets();
   if(!demo){ const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
     if(!r.ok){toast(t('saveErr'),true);return;} setTimeout(refresh,900); }
   if(!c.ticker.texts.length) c.ticker.texts.push(''); renderTexts();
