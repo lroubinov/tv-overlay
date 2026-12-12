@@ -19,6 +19,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -66,7 +67,7 @@ public class WebServer extends Thread {
 
     private void handle(Socket s) {
         try (Socket sock = s) {
-            sock.setSoTimeout(120_000);
+            sock.setSoTimeout(180_000);
             InputStream in = new BufferedInputStream(sock.getInputStream());
             OutputStream out = sock.getOutputStream();
 
@@ -97,97 +98,137 @@ public class WebServer extends Thread {
                     if (e > 0) q.put(dec(kv.substring(0, e)), dec(kv.substring(e + 1)));
                 }
             }
-
-            if (method.equals("OPTIONS")) {
-                send(out, 204, "text/plain", new byte[0]);
-            } else if (method.equals("GET") && (path.equals("/") || path.equals("/index.html"))) {
-                send(out, 200, "text/html; charset=utf-8", readAsset("panel.html"));
-            } else if (method.equals("GET") && path.equals("/api/state")) {
-                sendJson(out, state());
-            } else if (method.equals("POST") && path.equals("/api/config")) {
-                byte[] body = readBody(in, len, 1_000_000);
-                Config c = Config.fromJson(new JSONObject(new String(body, StandardCharsets.UTF_8)));
-                svc.updateConfig(c);
-                sendJson(out, ok());
-            } else if ((method.equals("PUT") || method.equals("POST")) && path.equals("/api/upload")) {
-                String raw = q.get("name");
-                String font = fontName(raw);
-                String name = font != null ? font : safeName(raw);
-                if (name == null) { send(out, 400, "text/plain", "bad file name / type".getBytes()); return; }
-                File dir = font != null ? svc.getFontsDir() : svc.getMediaDir();
-                File dst = new File(dir, name);
-                File tmp = new File(dir, name + ".part");
-                try (FileOutputStream fo = new FileOutputStream(tmp)) {
-                    byte[] buf = new byte[256 * 1024];
-                    long left = len;
-                    while (left > 0) {
-                        int r = in.read(buf, 0, (int) Math.min(buf.length, left));
-                        if (r < 0) break;
-                        fo.write(buf, 0, r);
-                        left -= r;
-                    }
-                    if (left > 0) throw new Exception("upload interrupted");
-                }
-                //noinspection ResultOfMethodCallIgnored
-                dst.delete();
-                //noinspection ResultOfMethodCallIgnored
-                tmp.renameTo(dst);
-                if (font != null) svc.fontsChanged(); else svc.fileAdded(name);
-                sendJson(out, ok());
-            } else if (method.equals("POST") && path.equals("/api/delete")) {
-                String raw = q.get("name");
-                String font = fontName(raw);
-                if (font != null) {
-                    //noinspection ResultOfMethodCallIgnored
-                    new File(svc.getFontsDir(), font).delete();
-                    svc.fontsChanged();
-                } else {
-                    String name = safeName(raw);
-                    if (name != null) {
-                        //noinspection ResultOfMethodCallIgnored
-                        new File(svc.getMediaDir(), name).delete();
-                        svc.fileDeleted(name);
-                    }
-                }
-                sendJson(out, ok());
-            } else if (method.equals("POST") && path.equals("/api/show")) {
-                svc.requestShow(q.get("zone"));
-                sendJson(out, ok());
-            } else if (method.equals("POST") && path.equals("/api/hide")) {
-                svc.requestHide(q.get("zone"));
-                sendJson(out, ok());
-            } else if (method.equals("POST") && path.equals("/api/grant")) {
-                String r = AdbSelfGrant.run(svc);
-                sendJson(out, new JSONObject().put("result", r)
-                        .put("overlayPermission", Settings.canDrawOverlays(svc)));
-            } else if (method.equals("GET") && path.startsWith("/media/")) {
-                String name = safeName(dec(path.substring(7)));
-                File f = name == null ? null : new File(svc.getMediaDir(), name);
-                if (f == null || !f.isFile()) { send(out, 404, "text/plain", "not found".getBytes()); return; }
-                sendFile(out, f);
-            } else {
-                send(out, 404, "text/plain", "not found".getBytes());
-            }
+            route(method, path, q, len, in, out);
         } catch (Exception ignored) { }
+    }
+
+    private void route(String method, String path, Map<String, String> q, long len,
+                       InputStream in, OutputStream out) throws Exception {
+        if (method.equals("OPTIONS")) {
+            send(out, 204, "text/plain", new byte[0]);
+
+        } else if (method.equals("GET") && (path.equals("/") || path.equals("/index.html"))) {
+            send(out, 200, "text/html; charset=utf-8", readAsset("panel.html"));
+
+        } else if (method.equals("GET") && path.equals("/yt.html")) {
+            send(out, 200, "text/html; charset=utf-8", readAsset("yt.html"));
+
+        } else if (method.equals("GET") && path.equals("/api/state")) {
+            sendJson(out, state());
+
+        } else if (method.equals("POST") && path.equals("/api/config")) {
+            byte[] body = readBody(in, len, 2_000_000);
+            Config c = Config.fromJson(new JSONObject(new String(body, StandardCharsets.UTF_8)));
+            svc.updateConfig(c);
+            sendJson(out, ok());
+
+        } else if ((method.equals("PUT") || method.equals("POST")) && path.equals("/api/upload")) {
+            String raw = q.get("name");
+            String font = fontName(raw);
+            String name = font != null ? font : safeName(raw);
+            if (name == null) { send(out, 400, "text/plain", "bad file name / type".getBytes()); return; }
+            File dir = font != null ? svc.getFontsDir() : svc.getMediaDir();
+            File dst = new File(dir, name);
+            File tmp = new File(dir, name + ".part");
+            try (FileOutputStream fo = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[256 * 1024];
+                long left = len;
+                while (left > 0) {
+                    int r = in.read(buf, 0, (int) Math.min(buf.length, left));
+                    if (r < 0) break;
+                    fo.write(buf, 0, r);
+                    left -= r;
+                }
+                if (left > 0) throw new Exception("upload interrupted");
+            }
+            //noinspection ResultOfMethodCallIgnored
+            dst.delete();
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(dst);
+            if (font != null) svc.fontsChanged(); else svc.fileAdded(name);
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/delete")) {
+            String raw = q.get("name");
+            String font = fontName(raw);
+            if (font != null) {
+                //noinspection ResultOfMethodCallIgnored
+                new File(svc.getFontsDir(), font).delete();
+                svc.fontsChanged();
+            } else {
+                String name = safeName(raw);
+                if (name != null) {
+                    //noinspection ResultOfMethodCallIgnored
+                    new File(svc.getMediaDir(), name).delete();
+                    svc.fileDeleted(name);
+                }
+            }
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/show")) {
+            svc.requestShow(q.get("zone"));
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/hide")) {
+            svc.requestHide(q.get("zone"));
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/grant")) {
+            String r = AdbSelfGrant.run(svc);
+            svc.updateConfig(svc.getConfig().copy());   // re-apply with new permissions
+            sendJson(out, new JSONObject().put("result", r)
+                    .put("overlayPermission", Settings.canDrawOverlays(svc))
+                    .put("storagePermission", OverlayService.hasStoragePermission(svc)));
+
+        } else if (method.equals("GET") && path.equals("/api/browse")) {
+            sendJson(out, browse(q.get("path")));
+
+        } else if (method.equals("POST") && path.equals("/api/mkdir")) {
+            File parent = new File(q.getOrDefault("path", ""));
+            String n = new File(q.getOrDefault("name", "")).getName().trim();
+            boolean okDir = !n.isEmpty() && insideRoots(parent) && new File(parent, n).mkdirs();
+            sendJson(out, new JSONObject().put("ok", okDir).put("path", new File(parent, n).getAbsolutePath()));
+
+        } else if (method.equals("POST") && path.equals("/api/update/settings")) {
+            JSONObject o = new JSONObject(new String(readBody(in, len, 100_000), StandardCharsets.UTF_8));
+            UpdateSettings.save(svc, o.optString("repo", null),
+                    o.has("token") ? o.optString("token", "") : null, o.optBoolean("auto", true));
+            sendJson(out, ok());
+
+        } else if (method.equals("POST") && path.equals("/api/update/check")) {
+            String r = Updater.checkAndInstall(svc, "1".equals(q.get("force")));
+            sendJson(out, new JSONObject().put("result", r).put("latest", Updater.latestBuild)
+                    .put("current", Updater.currentBuild(svc)));
+
+        } else if (method.equals("GET") && path.startsWith("/media/")) {
+            String name = safeName(dec(path.substring(7)));
+            File f = name == null ? null : new File(svc.getMediaDir(), name);
+            if (f == null || !f.isFile()) { send(out, 404, "text/plain", "not found".getBytes()); return; }
+            sendFile(out, f);
+
+        } else {
+            send(out, 404, "text/plain", "not found".getBytes());
+        }
     }
 
     private JSONObject state() throws Exception {
         JSONObject o = new JSONObject();
         o.put("config", svc.getConfig().toJson());
         o.put("visible", svc.visibleJson());
+        o.put("overlayPermission", Settings.canDrawOverlays(svc));
+        o.put("storagePermission", OverlayService.hasStoragePermission(svc));
         o.put("storages", svc.storageJson());
         o.put("mediaDir", svc.getMediaDir().getAbsolutePath());
         JSONArray fonts = new JSONArray();
         File[] fl = svc.getFontsDir().listFiles();
         if (fl != null) for (File f : fl) if (f.isFile() && OverlayService.isFont(f.getName())) fonts.put(f.getName());
         o.put("fonts", fonts);
-        o.put("overlayPermission", Settings.canDrawOverlays(svc));
         JSONArray files = new JSONArray();
         File[] list = svc.getMediaDir().listFiles();
         if (list != null) {
             Arrays.sort(list, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
             for (File f : list) {
-                if (!f.isFile() || f.getName().endsWith(".part")) continue;
+                if (!f.isFile() || !(OverlayService.isImage(f.getName()) || OverlayService.isVideo(f.getName()))) continue;
                 JSONObject j = new JSONObject();
                 j.put("name", f.getName());
                 j.put("size", f.length());
@@ -196,9 +237,48 @@ public class WebServer extends Thread {
             }
         }
         o.put("files", files);
-        o.put("version", "2.0");
+        UpdateSettings us = UpdateSettings.load(svc);
+        o.put("update", new JSONObject().put("repo", us.repo).put("hasToken", !us.token.isEmpty())
+                .put("auto", us.auto).put("current", Updater.currentBuild(svc))
+                .put("latest", Updater.latestBuild).put("status", Updater.lastStatus));
+        o.put("ip", NetUtil.localIp());
         return o;
     }
+
+    // ------------------------------------------------------------------ folder picker
+
+    private boolean insideRoots(File f) {
+        try {
+            String p = f.getCanonicalPath();
+            for (File r : svc.browseRoots()) if (p.startsWith(r.getCanonicalPath())) return true;
+        } catch (Exception ignored) { }
+        return false;
+    }
+
+    private JSONObject browse(String path) throws Exception {
+        JSONObject o = new JSONObject();
+        List<File> roots = svc.browseRoots();
+        JSONArray ra = new JSONArray();
+        for (File r : roots) ra.put(r.getAbsolutePath());
+        o.put("roots", ra);
+        File dir = (path == null || path.isEmpty()) ? roots.get(0) : new File(path);
+        if (!insideRoots(dir) || !dir.isDirectory()) dir = roots.get(0);
+        o.put("path", dir.getAbsolutePath());
+        File parent = dir.getParentFile();
+        o.put("parent", parent != null && insideRoots(parent) ? parent.getAbsolutePath() : "");
+        o.put("writable", dir.canWrite());
+        JSONArray dirs = new JSONArray();
+        File[] l = dir.listFiles();
+        if (l != null) {
+            Arrays.sort(l, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+            for (File f : l) if (f.isDirectory() && !f.getName().startsWith(".")) dirs.put(f.getName());
+        }
+        o.put("dirs", dirs);
+        o.put("storagePermission", OverlayService.hasStoragePermission(svc));
+        return o;
+    }
+
+    // ------------------------------------------------------------------ helpers
 
     private static JSONObject ok() throws Exception {
         return new JSONObject().put("ok", true);

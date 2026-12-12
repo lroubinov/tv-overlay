@@ -15,6 +15,10 @@ public class Config {
 
     /** Which storage volume holds the media (index into getExternalFilesDirs) */
     public int storageIndex = 0;
+    /** Custom media folder chosen by the user (empty = use storageIndex) */
+    public String mediaPath = "";
+    /** he | en */
+    public String lang = "he";
     public boolean autoStart = true;
     public List<Zone> zones = new ArrayList<>();
     public Ticker ticker = new Ticker();
@@ -39,6 +43,18 @@ public class Config {
         public int intervalMinutes = 5;
         public int imageSeconds = 8;
         public boolean mute = true;
+        /** sequential | shuffle */
+        public String order = "sequential";
+        /** interval mode – when to hide: time | videoEnd (finish the running video) | playlistEnd */
+        public String endMode = "time";
+        /** "transparent" or #AARRGGBB / #RRGGBB */
+        public String bg = "#FF000000";
+        /** contain | cover (images) */
+        public String fit = "contain";
+        /** frame around the window, px at 1080p (0 = none) */
+        public int borderWidth = 0;
+        public String borderColor = "#FFFFFFFF";
+        /** file names in the media folder, or http(s) URLs (YouTube / web pages) */
         public List<String> playlist = new ArrayList<>();
 
         JSONObject toJson() throws Exception {
@@ -49,6 +65,8 @@ public class Config {
             o.put("opacity", opacity); o.put("mode", mode);
             o.put("showSeconds", showSeconds); o.put("intervalMinutes", intervalMinutes);
             o.put("imageSeconds", imageSeconds); o.put("mute", mute);
+            o.put("order", order); o.put("endMode", endMode); o.put("bg", bg); o.put("fit", fit);
+            o.put("borderWidth", borderWidth); o.put("borderColor", borderColor);
             o.put("playlist", toArr(playlist));
             return o;
         }
@@ -71,6 +89,12 @@ public class Config {
             z.intervalMinutes = clamp(o.optInt("intervalMinutes", z.intervalMinutes), 1, 1440);
             z.imageSeconds = clamp(o.optInt("imageSeconds", z.imageSeconds), 2, 3600);
             z.mute = o.optBoolean("mute", o.optBoolean("muteVideo", true));
+            z.order = o.optString("order", z.order);
+            z.endMode = o.optString("endMode", z.endMode);
+            z.bg = o.optString("bg", z.bg);
+            z.fit = o.optString("fit", z.fit);
+            z.borderWidth = clamp(o.optInt("borderWidth", 0), 0, 60);
+            z.borderColor = o.optString("borderColor", z.borderColor);
             z.playlist = fromArr(o.optJSONArray("playlist"));
             return z;
         }
@@ -97,6 +121,9 @@ public class Config {
         public String bg = "#CC000000";
         /** Pause between messages, seconds */
         public int gapSeconds = 1;
+        /** Line between the bar and the picture, px at 1080p (0 = none) */
+        public int separatorWidth = 0;
+        public String separatorColor = "#FFFFAA28";
 
         JSONObject toJson() throws Exception {
             JSONObject o = new JSONObject();
@@ -104,6 +131,7 @@ public class Config {
             o.put("heightPercent", heightPercent); o.put("fontSizePercent", fontSizePercent);
             o.put("font", font); o.put("bold", bold); o.put("speed", speed);
             o.put("color", color); o.put("bg", bg); o.put("gapSeconds", gapSeconds);
+            o.put("separatorWidth", separatorWidth); o.put("separatorColor", separatorColor);
             return o;
         }
 
@@ -120,6 +148,8 @@ public class Config {
             t.color = o.optString("color", t.color);
             t.bg = o.optString("bg", t.bg);
             t.gapSeconds = clamp(o.optInt("gapSeconds", t.gapSeconds), 0, 600);
+            t.separatorWidth = clamp(o.optInt("separatorWidth", 0), 0, 40);
+            t.separatorColor = o.optString("separatorColor", t.separatorColor);
             return t;
         }
     }
@@ -131,6 +161,8 @@ public class Config {
         try {
             o.put("version", 2);
             o.put("storageIndex", storageIndex);
+            o.put("mediaPath", mediaPath);
+            o.put("lang", lang);
             o.put("autoStart", autoStart);
             JSONArray a = new JSONArray();
             for (Zone z : zones) a.put(z.toJson());
@@ -143,6 +175,8 @@ public class Config {
     public static Config fromJson(JSONObject o) {
         Config c = new Config();
         c.storageIndex = Math.max(0, o.optInt("storageIndex", 0));
+        c.mediaPath = o.optString("mediaPath", "");
+        c.lang = "en".equals(o.optString("lang", "he")) ? "en" : "he";
         c.autoStart = o.optBoolean("autoStart", true);
         JSONArray zs = o.optJSONArray("zones");
         if (zs != null) {

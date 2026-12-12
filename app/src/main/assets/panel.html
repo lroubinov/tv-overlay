@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TV Overlay – לוח ניהול</title>
-<meta name="claude:search" content="Hebrew control panel for an Android TV overlay app that shows ads, images, MP4 videos and a scrolling ticker on top of other TV apps. You add several windows, give each its own playlist, position and schedule, write several ticker messages and pick fonts. Dark dashboard with a live 16:9 screen preview. Similar to digital signage software.">
+<title>TV Overlay – Control panel</title>
+<meta name="claude:search" content="Hebrew and English control panel for an Android TV overlay app that shows ads, images, MP4 videos, YouTube and a scrolling ticker on top of other TV apps. You drag windows on a live 16:9 screen preview, give each its own playlist, frame and schedule, write ticker messages, pick fonts and folders, and update the app. Dark dashboard, similar to digital signage software.">
 <style>
   :root{--bg:#12151f;--card:#1b2030;--line:#2b3247;--txt:#e8ebf3;--mut:#9aa3b8;--acc:#ffaa28;--ok:#3ccf8e;--bad:#ff5d5d}
   *{box-sizing:border-box;min-width:0}
@@ -26,11 +26,10 @@
   button.sm{padding:3px 9px;font-size:13px;min-height:30px}
   button.danger{background:#4a2330}
   label{display:block;color:var(--mut);font-size:13px;margin:10px 0 4px}
-  select,input[type=number],input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--txt);background:#121624;border:1px solid var(--line);border-radius:8px;padding:7px}
+  select,input[type=number],input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:16px;color:var(--txt);background:#121624;border:1px solid var(--line);border-radius:8px;padding:7px}
   input[type=range]{width:100%;direction:ltr}
   input[type=color]{width:100%;height:36px;background:none;border:1px solid var(--line);border-radius:8px}
   .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-  .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .chk{display:flex;align-items:center;gap:8px;color:var(--txt);margin-top:12px}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
   .tab{background:#121624;border:1px solid var(--line)}
@@ -43,164 +42,282 @@
   .list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
   .item{display:flex;align-items:center;gap:9px;padding:7px;border:1px solid var(--line);border-radius:9px;background:#161a28}
   .item.dis{opacity:.5}
-  .thumb{width:64px;height:36px;border-radius:5px;background:#000 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);flex:none}
+  .thumb{width:64px;height:36px;border-radius:5px;background:repeating-conic-gradient(#333 0 25%,#1a1a1a 0 50%) 0 0/10px 10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);flex:none}
   .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .name small{display:block;color:var(--mut)}
-  .tv{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#24406b,#11243f 60%,#0b1527);border:6px solid #050608}
-  .tv .app{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffffff55;font-size:20px}
-  .tv .ov{position:absolute;color:#1b1b1b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border-radius:3px;outline:2px solid #0006;text-align:center;padding:2px}
-  .tv .tk{position:absolute;left:0;right:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;padding:0 8px}
+  .tv{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#24406b,#11243f 60%,#0b1527);border:6px solid #050608;touch-action:none;direction:ltr;user-select:none}
+  .tv .app{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffffff55;font-size:20px;pointer-events:none}
+  .tv .ov{position:absolute;color:#1b1b1b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;text-align:center;padding:2px;cursor:move;border-radius:2px}
+  .tv .ov.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #0008}
+  .tv .rs{position:absolute;right:-5px;bottom:-5px;width:14px;height:14px;background:#fff;border:2px solid #000;border-radius:3px;cursor:nwse-resize}
+  .tv .tk{position:absolute;left:0;right:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;padding:0 8px;pointer-events:none}
   .muted{color:var(--mut);font-size:13px}
   .demo{background:#3a2d10;color:#ffd27a;padding:8px 20px;font-size:13px;text-align:center}
-  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#0b2a1c;padding:8px 16px;border-radius:8px;font-weight:600;display:none;z-index:9}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#0b2a1c;padding:8px 16px;border-radius:8px;font-weight:600;display:none;z-index:20;max-width:90vw}
   .txtrow{display:flex;gap:6px;margin-top:6px}
   .txtrow input{flex:1}
   .savebar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 35%);padding:14px 0 6px;display:flex;gap:10px}
-  code{background:#121624;padding:1px 6px;border-radius:5px;font-size:13px;overflow-wrap:anywhere}
+  code{background:#121624;padding:1px 6px;border-radius:5px;font-size:13px;overflow-wrap:anywhere;direction:ltr;unicode-bidi:embed}
+  .modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:15;padding:16px}
+  .modal .card{width:min(520px,100%);max-height:85vh;overflow:auto}
+  .dirs{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+  .dirs button{text-align:start;background:#161a28}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="demo" class="demo" style="display:none">מצב תצוגה מקדימה עם נתונים לדוגמה. הלוח האמיתי נפתח מהממיר בכתובת http://IP-של-הממיר:8080</div>
+<div id="demo" class="demo" style="display:none" data-i="demo"></div>
 <header>
-  <h1>📺 TV Overlay – לוח ניהול</h1>
+  <h1>📺 <span data-i="title"></span></h1>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <span id="perm" class="pill"><span class="dot"></span><span></span></span>
-    <button id="grantBtn" style="display:none">הפעל הרשאה</button>
-    <button data-act="show">הצג הכל</button>
-    <button data-act="hide">הסתר הכל</button>
+    <button id="grantBtn" style="display:none" data-i="grant"></button>
+    <button data-act="show" data-i="showAll"></button>
+    <button data-act="hide" data-i="hideAll"></button>
+    <select id="lang" style="width:auto"><option value="he">עברית</option><option value="en">English</option></select>
   </div>
 </header>
 
 <main>
   <section class="card">
-    <h2>תצוגה מקדימה של המסך</h2>
-    <div class="tv" id="tv"><div class="app">VLC / STINGTV</div></div>
-    <p class="muted">כל מלבן הוא חלון. החלון המסומן נערך עכשיו. השלט ממשיך לשלוט באפליקציה שמתחת.</p>
+    <h2 data-i="preview"></h2>
+    <div class="tv" id="tv"></div>
+    <p class="muted" data-i="previewHint"></p>
   </section>
 
   <section class="card">
-    <h2>חלונות</h2>
+    <h2 data-i="windows"></h2>
     <div class="tabs" id="tabs"></div>
     <div id="zoneEd"></div>
   </section>
 
   <section class="card full">
-    <h2 id="plTitle">פלייליסט של החלון</h2>
-    <p class="muted" style="margin:0">סמן ✓ את הקבצים שיוצגו בחלון הזה, וסדר אותם בחצים. אפשר להשתמש באותו קובץ בכמה חלונות.</p>
+    <h2 id="plTitle"></h2>
+    <p class="muted" style="margin:0" data-i="plHint"></p>
+    <div class="row" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto">
+      <input type="text" id="urlIn" dir="ltr" placeholder="https://www.youtube.com/watch?v=…  /  playlist?list=…  /  https://…">
+      <button id="addUrl" data-i="addUrl"></button>
+    </div>
     <div class="list" id="list"></div>
   </section>
 
   <section class="card">
-    <h2>פס הודעות רץ</h2>
-    <label class="chk"><input type="checkbox" id="tk_enabled"> הצג פס רץ</label>
-    <label>הודעות (רצות אחת אחרי השנייה)</label>
+    <h2 data-i="ticker"></h2>
+    <label class="chk"><input type="checkbox" id="tk_enabled"> <span data-i="tkShow"></span></label>
+    <label data-i="tkMsgs"></label>
     <div id="texts"></div>
-    <button class="sm" id="addText" style="margin-top:8px">+ הוסף הודעה</button>
+    <button class="sm" id="addText" style="margin-top:8px" data-i="tkAdd"></button>
     <div class="row">
-      <div><label>מיקום</label><select id="tk_position"><option value="bottom">תחתית המסך</option><option value="top">ראש המסך</option></select></div>
-      <div><label>הפסקה בין הודעות (שניות)</label><input type="number" id="tk_gapSeconds" min="0"></div>
+      <div><label data-i="position"></label><select id="tk_position"><option value="bottom" data-i="bottom"></option><option value="top" data-i="top"></option></select></div>
+      <div><label data-i="tkGap"></label><input type="number" id="tk_gapSeconds" min="0"></div>
     </div>
     <div class="row">
-      <div><label>גובה הפס: <b id="v_height"></b></label><input type="range" id="tk_heightPercent" min="3" max="20"></div>
-      <div><label>גודל גופן: <b id="v_font"></b></label><input type="range" id="tk_fontSizePercent" min="25" max="95"></div>
+      <div><label><span data-i="tkHeight"></span> <b id="v_height"></b></label><input type="range" id="tk_heightPercent" min="3" max="20"></div>
+      <div><label><span data-i="tkFont"></span> <b id="v_font"></b></label><input type="range" id="tk_fontSizePercent" min="25" max="95"></div>
     </div>
-    <label>מהירות: <b id="v_speed"></b></label><input type="range" id="tk_speed" min="30" max="400">
+    <label><span data-i="speed"></span> <b id="v_speed"></b></label><input type="range" id="tk_speed" min="30" max="400">
     <div class="row">
-      <div><label>גופן</label><select id="tk_font"></select></div>
-      <div><label class="chk" style="margin-top:34px"><input type="checkbox" id="tk_bold"> מודגש</label></div>
+      <div><label data-i="font"></label><select id="tk_font"></select></div>
+      <div><label class="chk" style="margin-top:34px"><input type="checkbox" id="tk_bold"> <span data-i="bold"></span></label></div>
     </div>
     <div class="row">
-      <div><label>צבע טקסט</label><input type="color" id="tk_color"></div>
-      <div><label>צבע רקע</label><input type="color" id="tk_bgc"></div>
+      <div><label data-i="textColor"></label><input type="color" id="tk_color"></div>
+      <div><label data-i="bgColor"></label><input type="color" id="tk_bgc"></div>
     </div>
-    <label>שקיפות רקע: <b id="v_bga"></b></label><input type="range" id="tk_bga" min="0" max="100">
-    <p class="muted">גופן משלך (למשל Heebo או Rubik מ-Google Fonts): מעלים קובץ .ttf או .otf בתיבת ההעלאה למטה, והוא יופיע ברשימה.</p>
+    <label><span data-i="bgAlpha"></span> <b id="v_bga"></b></label><input type="range" id="tk_bga" min="0" max="100">
+    <div class="row">
+      <div><label><span data-i="sepLine"></span> <b id="v_sep"></b></label><input type="range" id="tk_separatorWidth" min="0" max="12"></div>
+      <div><label data-i="sepColor"></label><input type="color" id="tk_sepc"></div>
+    </div>
+    <p class="muted" data-i="fontHint"></p>
   </section>
 
   <section class="card">
-    <h2>קבצים ואחסון</h2>
-    <div class="drop" id="drop">גרור לכאן תמונות, סרטוני MP4 או גופנים (TTF) – או לחץ לבחירה
+    <h2 data-i="files"></h2>
+    <div class="drop" id="drop"><span data-i="dropHint"></span>
       <input type="file" id="file" multiple accept="image/*,video/*,.ttf,.otf" style="display:none">
       <div class="bar" id="bar"><i></i></div>
       <div class="muted" id="upMsg"></div>
     </div>
-    <label>איפה הקבצים נשמרים בממיר</label>
+    <label data-i="storage"></label>
     <select id="storage"></select>
-    <p class="muted">תיקייה נוכחית: <code id="mediaDir"></code><br>אם תחבר דיסק און קי לממיר, הוא יופיע כאן כאפשרות. אחרי החלפה, העלה את הקבצים מחדש למיקום החדש.</p>
+    <div class="row" style="margin-top:8px;grid-template-columns:minmax(0,1fr) auto"><code id="mediaDir" style="align-self:center"></code><button class="sm" id="pickDir" data-i="pickDir"></button></div>
+    <p class="muted" data-i="storageHint"></p>
     <div id="fontList"></div>
-    <label class="chk"><input type="checkbox" id="autoStart"> הפעלה אוטומטית כשהממיר נדלק</label>
+    <label class="chk"><input type="checkbox" id="autoStart"> <span data-i="autoStart"></span></label>
+  </section>
+
+  <section class="card full">
+    <h2 data-i="update"></h2>
+    <div class="row">
+      <div><label data-i="repo"></label><input type="text" id="up_repo" dir="ltr"></div>
+      <div><label data-i="token"></label><input type="password" id="up_token" dir="ltr" autocomplete="off"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="up_auto"> <span data-i="autoUpdate"></span></label>
+    <p class="muted" id="upInfo"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="upSave" data-i="upSave"></button><button id="upCheck" class="pri" data-i="upCheck"></button></div>
+    <p class="muted" data-i="tokenHint"></p>
   </section>
 
   <div class="full savebar">
-    <button class="pri" id="saveBtn">💾 שמור והחל על המסך</button>
-    <button id="reloadBtn">בטל שינויים</button>
+    <button class="pri" id="saveBtn" data-i="save"></button>
+    <button id="reloadBtn" data-i="revert"></button>
   </div>
 </main>
 <div class="toast" id="toast"></div>
 
 <script>
 {
+const I18N={
+he:{title:'TV Overlay – לוח ניהול',demo:'מצב תצוגה מקדימה עם נתונים לדוגמה. הלוח האמיתי נפתח מהממיר בכתובת http://IP-של-הממיר:8080',
+ grant:'הפעל הרשאה',showAll:'הצג הכל',hideAll:'הסתר הכל',preview:'תצוגה מקדימה – גרור כדי להזיז',
+ previewHint:'גרור חלון כדי להזיז אותו, ומשוך את הריבוע הלבן בפינה כדי לשנות גודל. השלט ממשיך לשלוט באפליקציה שמתחת.',
+ windows:'חלונות',plTitle:'פלייליסט של החלון: ',plHint:'סמן ✓ קבצים לחלון הזה וסדר בחצים. אפשר גם להוסיף קישור YouTube (סרטון או פלייליסט) או דף אינטרנט.',
+ addUrl:'+ הוסף קישור',ticker:'פס הודעות רץ',tkShow:'הצג פס רץ',tkMsgs:'הודעות (רצות אחת אחרי השנייה)',tkAdd:'+ הוסף הודעה',
+ position:'מיקום',bottom:'תחתית המסך',top:'ראש המסך',tkGap:'הפסקה בין הודעות (שניות)',tkHeight:'גובה הפס:',tkFont:'גודל גופן:',speed:'מהירות:',
+ font:'גופן',bold:'מודגש',textColor:'צבע טקסט',bgColor:'צבע רקע',bgAlpha:'שקיפות רקע:',sepLine:'קו מפריד מעל הפס:',sepColor:'צבע קו מפריד',
+ fontHint:'גופן משלך (למשל Heebo או Rubik מ-Google Fonts): מעלים קובץ .ttf או .otf בתיבת ההעלאה, והוא יופיע ברשימה.',
+ files:'קבצים ואחסון',dropHint:'גרור לכאן תמונות, סרטונים או גופנים (TTF), או לחץ לבחירה',storage:'איפה הקבצים נשמרים בממיר',pickDir:'בחר תיקייה…',
+ storageHint:'קבצים שתעלה יועתקו לתיקייה הזו. דיסק און קי שמחובר לממיר מופיע ברשימה. תיקייה מחוץ לתיקיית האפליקציה דורשת הרשאת אחסון (הכפתור "הפעל הרשאה").',
+ autoStart:'הפעלה אוטומטית כשהממיר נדלק',update:'עדכון האפליקציה מ-GitHub',repo:'מאגר (owner/repo)',token:'טוקן GitHub (למאגר פרטי)',
+ autoUpdate:'בדיקה והתקנה אוטומטית כל 6 שעות',upSave:'שמור הגדרות עדכון',upCheck:'בדוק ועדכן עכשיו',
+ tokenHint:'למאגר פרטי צריך טוקן לקריאה בלבד: GitHub ← Settings ← Developer settings ← Fine-grained token ← רק המאגר tv-overlay ← Contents: Read-only. הטוקן נשמר רק בממיר.',
+ save:'💾 שמור והחל על המסך',revert:'בטל שינויים',permOk:'הרשאות תקינות',permBad:'חסרה הרשאת תצוגה מעל אפליקציות',
+ newWin:'+ חלון חדש',off:' (כבוי)',winName:'שם החלון',active:'פעיל',layout:'סוג תצוגה',
+ L_corner:'חלון בפינה (16:9)',L_side:'פס צד',L_bottom:'באנר תחתון',L_top:'באנר עליון',L_fullscreen:'מסך מלא',L_custom:'מיקום חופשי (גרירה)',
+ P_br:'ימין למטה',P_bl:'שמאל למטה',P_tr:'ימין למעלה',P_tl:'שמאל למעלה',P_right:'צד ימין',P_left:'צד שמאל',
+ x:'משמאל:',y:'מלמעלה:',w:'רוחב:',h:'גובה:',size:'גודל:',opacity:'שקיפות:',when:'מתי להציג',always:'כל הזמן',interval:'לסירוגין',
+ imgSec:'כל תמונה / דף (שניות)',showSec:'משך הופעה (שניות)',pauseMin:'הפסקה (דקות)',endMode:'מתי להיעלם',
+ E_time:'לפי הזמן בדיוק',E_videoEnd:'בסוף הזמן – אבל לסיים את הסרטון שרץ',E_playlistEnd:'אחרי סיבוב אחד של הפלייליסט',
+ order:'סדר ניגון',O_sequential:'לפי הסדר',O_shuffle:'אקראי',bg:'רקע החלון',B_black:'שחור',B_transparent:'שקוף (ללוגו PNG)',B_color:'צבע…',
+ fit:'התאמת תמונה',F_contain:'כל התמונה (מסגרת שחורה אם צריך)',F_cover:'למלא את החלון (חיתוך)',border:'מסגרת:',borderColor:'צבע מסגרת',
+ mute:'סרטונים ויוטיוב בחלון הזה ללא קול',shown:'מוצג כעת',hidden:'מוסתר כעת',show:'הצג',hide:'הסתר',delWin:'מחק חלון',
+ noFiles:'(אין תוכן)',noUploads:'עדיין לא הועלו קבצים.',video:'וידאו',image:'תמונה',yt:'YouTube',web:'דף אינטרנט',alsoIn:' · גם ב: ',
+ up:'למעלה',down:'למטה',del:'מחק',inPl:'כלול בפלייליסט',msg:'טקסט הודעה ',delMsg:'מחק הודעה',
+ confirmDelWin:'למחוק את החלון "{0}"?',confirmDelFile:'למחוק את {0} מהממיר?',yes:'כן',cancel:'ביטול',
+ saved:'נשמר – המסך מתעדכן',saveErr:'שגיאה בשמירה',deleted:'נמחק',uploaded:'הועלה',badType:'סוג קובץ לא נתמך: ',upFail:'העלאה נכשלה: ',uploading:'מעלה: ',
+ grantWait:'מתחבר… אשר את החלון בטלוויזיה (Always allow + OK)',grantOk:'ההרשאות הופעלו ✔',grantFail:'לא הצליח: ',connErr:'שגיאה בחיבור',
+ demoGrant:'בממיר: מאשרים את החלון "Allow USB debugging"',badUrl:'קישור לא תקין',
+ internal:'זיכרון פנימי של הממיר',usb:'דיסק און קי / כרטיס ',other:'אחסון נוסף ',free:' – פנוי ',custom:'תיקייה שבחרת',
+ pickTitle:'בחירת תיקייה לקבצים',up1:'⬆ תיקייה למעלה',choose:'✔ בחר את התיקייה הזו',mkdir:'+ תיקייה חדשה',newDirName:'שם התיקייה החדשה',
+ noPerm:'אין הרשאת אחסון – לחץ "הפעל הרשאה" למעלה.',notWritable:'אין הרשאת כתיבה בתיקייה הזו',resetDir:'חזרה לתיקיית האפליקציה',
+ curBuild:'גרסה מותקנת: ',latest:' · אחרונה ב-GitHub: ',status:' · מצב: ',checking:'בודק עדכונים…',fontsUp:'גופנים שהועלו',
+ S_sans:'רגיל (Sans)',S_med:'בינוני',S_black:'שחור עבה',S_cond:'צר',S_serif:'סריף',S_mono:'רוחב קבוע',hasToken:'(טוקן שמור – השאר ריק כדי לא לשנות)'},
+en:{title:'TV Overlay – Control panel',demo:'Preview mode with sample data. The real panel opens from the TV box at http://TV-IP:8080',
+ grant:'Grant permission',showAll:'Show all',hideAll:'Hide all',preview:'Screen preview – drag to move',
+ previewHint:'Drag a window to move it; pull the white square in its corner to resize. The remote keeps controlling the app underneath.',
+ windows:'Windows',plTitle:'Playlist of window: ',plHint:'Tick files for this window and order them with the arrows. You can also add a YouTube link (video or playlist) or a web page.',
+ addUrl:'+ Add link',ticker:'Scrolling ticker',tkShow:'Show ticker',tkMsgs:'Messages (run one after another)',tkAdd:'+ Add message',
+ position:'Position',bottom:'Bottom of screen',top:'Top of screen',tkGap:'Pause between messages (s)',tkHeight:'Bar height:',tkFont:'Font size:',speed:'Speed:',
+ font:'Font',bold:'Bold',textColor:'Text colour',bgColor:'Background',bgAlpha:'Background opacity:',sepLine:'Separator line:',sepColor:'Separator colour',
+ fontHint:'Your own font (e.g. Heebo or Rubik from Google Fonts): upload a .ttf or .otf file in the upload box and it appears in the list.',
+ files:'Files & storage',dropHint:'Drop images, videos or fonts (TTF) here, or click to choose',storage:'Where files are stored on the TV box',pickDir:'Choose folder…',
+ storageHint:'Uploads are copied to this folder. A USB drive plugged into the box appears in the list. A folder outside the app folder needs storage permission ("Grant permission").',
+ autoStart:'Start automatically when the box boots',update:'Update the app from GitHub',repo:'Repository (owner/repo)',token:'GitHub token (private repo)',
+ autoUpdate:'Check and install automatically every 6 hours',upSave:'Save update settings',upCheck:'Check & update now',
+ tokenHint:'A private repo needs a read-only token: GitHub → Settings → Developer settings → Fine-grained token → only the tv-overlay repo → Contents: Read-only. The token is stored only on the TV box.',
+ save:'💾 Save & apply',revert:'Discard changes',permOk:'Permissions OK',permBad:'Display-over-apps permission missing',
+ newWin:'+ New window',off:' (off)',winName:'Window name',active:'Enabled',layout:'Layout',
+ L_corner:'Corner window (16:9)',L_side:'Side bar',L_bottom:'Bottom banner',L_top:'Top banner',L_fullscreen:'Full screen',L_custom:'Free position (drag)',
+ P_br:'Bottom right',P_bl:'Bottom left',P_tr:'Top right',P_tl:'Top left',P_right:'Right side',P_left:'Left side',
+ x:'Left:',y:'Top:',w:'Width:',h:'Height:',size:'Size:',opacity:'Opacity:',when:'When to show',always:'Always',interval:'On and off',
+ imgSec:'Each image / page (s)',showSec:'Visible for (s)',pauseMin:'Pause (min)',endMode:'When to disappear',
+ E_time:'Exactly on time',E_videoEnd:'On time – but finish the running video',E_playlistEnd:'After one round of the playlist',
+ order:'Play order',O_sequential:'In order',O_shuffle:'Shuffle',bg:'Window background',B_black:'Black',B_transparent:'Transparent (PNG logos)',B_color:'Colour…',
+ fit:'Image fit',F_contain:'Whole image (letterbox)',F_cover:'Fill the window (crop)',border:'Frame:',borderColor:'Frame colour',
+ mute:'Mute videos and YouTube in this window',shown:'Visible',hidden:'Hidden',show:'Show',hide:'Hide',delWin:'Delete window',
+ noFiles:'(no content)',noUploads:'No files uploaded yet.',video:'Video',image:'Image',yt:'YouTube',web:'Web page',alsoIn:' · also in: ',
+ up:'Up',down:'Down',del:'Delete',inPl:'Include in playlist',msg:'Message text ',delMsg:'Delete message',
+ confirmDelWin:'Delete window "{0}"?',confirmDelFile:'Delete {0} from the TV box?',yes:'Yes',cancel:'Cancel',
+ saved:'Saved – screen updating',saveErr:'Save failed',deleted:'Deleted',uploaded:'Uploaded',badType:'Unsupported file: ',upFail:'Upload failed: ',uploading:'Uploading: ',
+ grantWait:'Connecting… confirm on the TV (Always allow + OK)',grantOk:'Permissions granted ✔',grantFail:'Failed: ',connErr:'Connection error',
+ demoGrant:'On the TV: accept "Allow USB debugging"',badUrl:'Invalid link',
+ internal:'TV box internal storage',usb:'USB drive / card ',other:'Other storage ',free:' – free ',custom:'Folder you chose',
+ pickTitle:'Choose media folder',up1:'⬆ Parent folder',choose:'✔ Use this folder',mkdir:'+ New folder',newDirName:'New folder name',
+ noPerm:'No storage permission – press "Grant permission" at the top.',notWritable:'This folder is not writable',resetDir:'Back to the app folder',
+ curBuild:'Installed build: ',latest:' · latest on GitHub: ',status:' · status: ',checking:'Checking for updates…',fontsUp:'Uploaded fonts',
+ S_sans:'Regular (Sans)',S_med:'Medium',S_black:'Black',S_cond:'Condensed',S_serif:'Serif',S_mono:'Monospace',hasToken:'(token saved – leave empty to keep it)'}};
 const COLORS=['#ffaa28','#4fb6ff','#3ccf8e','#ff7ab6','#b48cff','#ffe066'];
-const DEMO={version:'demo',overlayPermission:true,visible:{z1:true,z2:true},mediaDir:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',
-  storages:[{index:0,label:'זיכרון פנימי של הממיר',path:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',free:3.1e9,total:8e9}],fonts:[],
-  files:[{name:'מבצע-חורף.jpg',size:420000,video:false},{name:'סרטון-תדמית.mp4',size:18400000,video:true},{name:'תפריט.png',size:310000,video:false},{name:'לוגו.png',size:90000,video:false}],
-  config:{storageIndex:0,autoStart:true,
-    zones:[{id:'z1',name:'פרסומות',enabled:true,layout:'corner',position:'br',sizePercent:30,x:60,y:55,w:35,h:35,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,playlist:['מבצע-חורף.jpg','סרטון-תדמית.mp4']},
-           {id:'z2',name:'לוגו',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:4,w:12,h:12,opacity:85,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,playlist:['לוגו.png']}],
-    ticker:{enabled:true,texts:['ברוכים הבאים!','מבצע השבוע – 20% הנחה','שאלו את הצוות על המבצעים'],position:'bottom',heightPercent:7,fontSizePercent:60,font:'sans-serif',bold:true,speed:120,color:'#FFFFFF',bg:'#CC000000',gapSeconds:1}}};
-const SYSFONTS=[['sans-serif','רגיל (Sans)'],['sans-serif-medium','בינוני'],['sans-serif-black','שחור עבה'],['sans-serif-condensed','צר'],['serif','סריף'],['monospace','רוחב קבוע']];
-const LAYOUTS=[['corner','חלון בפינה (16:9)'],['side','פס צד'],['bottom','באנר תחתון'],['top','באנר עליון'],['fullscreen','מסך מלא'],['custom','מיקום חופשי (X / Y / רוחב / גובה)']];
-const POS={corner:[['br','ימין למטה'],['bl','שמאל למטה'],['tr','ימין למעלה'],['tl','שמאל למעלה']],side:[['right','צד ימין'],['left','צד שמאל']]};
-let demo=false,state=null,sel=0;
+const DEMO={version:'demo',overlayPermission:true,storagePermission:false,visible:{z1:true,z2:true,z3:true},ip:'192.168.1.50',
+  mediaDir:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',
+  storages:[{index:0,kind:'internal',path:'/storage/emulated/0/Android/data/com.lior.tvoverlay/files/media',free:3.1e9,total:8e9}],fonts:[],
+  update:{repo:'lroubinov/tv-overlay',hasToken:false,auto:true,current:4,latest:4,status:'up-to-date (4)'},
+  files:[{name:'winter-sale.jpg',size:420000,video:false},{name:'promo.mp4',size:18400000,video:true},{name:'menu.png',size:310000,video:false},{name:'logo.png',size:90000,video:false}],
+  config:{storageIndex:0,mediaPath:'',lang:'he',autoStart:true,
+    zones:[{id:'z1',name:'Ads',enabled:true,layout:'corner',position:'br',sizePercent:30,x:60,y:55,w:35,h:35,opacity:100,mode:'interval',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'shuffle',endMode:'videoEnd',bg:'#FF000000',fit:'contain',borderWidth:4,borderColor:'#FFFFAA28',playlist:['winter-sale.jpg','promo.mp4']},
+           {id:'z2',name:'Logo',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:4,w:10,h:14,opacity:90,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'transparent',fit:'contain',borderWidth:0,borderColor:'#FFFFFFFF',playlist:['logo.png']},
+           {id:'z3',name:'YouTube',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:50,w:26,h:30,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'#FF000000',fit:'contain',borderWidth:2,borderColor:'#FFFFFFFF',playlist:['https://www.youtube.com/watch?v=example']}],
+    ticker:{enabled:true,texts:['ברוכים הבאים!','מבצע השבוע – 20% הנחה','שאלו את הצוות על המבצעים'],position:'bottom',heightPercent:7,fontSizePercent:60,font:'sans-serif',bold:true,speed:120,color:'#FFFFFF',bg:'#CC000000',gapSeconds:1,separatorWidth:3,separatorColor:'#FFFFAA28'}}};
+const SYSFONTS=[['sans-serif','S_sans'],['sans-serif-medium','S_med'],['sans-serif-black','S_black'],['sans-serif-condensed','S_cond'],['serif','S_serif'],['monospace','S_mono']];
+const LAYOUTS=['corner','side','bottom','top','fullscreen','custom'];
+const POS={corner:['br','bl','tr','tl'],side:['right','left']};
+let demo=false,state=null,sel=0,lang='he';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=(k,a)=>{let s=(I18N[lang]||I18N.he)[k]; if(s===undefined) s=I18N.he[k]||k; return a===undefined?s:s.replace('{0}',a);};
 const cfg=()=>state.config, zone=()=>cfg().zones[sel];
+const isUrl=n=>/^https?:\/\//i.test(n), isYt=n=>/youtu\.?be/i.test(n);
+const opt=(v,label,cur)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(label)}</option>`;
+
+function applyLang(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i)); $('lang').value=lang;
+}
 
 async function load(){
   try{const r=await fetch('/api/state',{cache:'no-store'}); if(!r.ok) throw 0; state=await r.json(); demo=false;}
-  catch(e){demo=true; state=JSON.parse(JSON.stringify(DEMO));}
+  catch(e){demo=true; state=JSON.parse(JSON.stringify(DEMO)); try{ const l=localStorage.getItem('tvo-lang'); if(l) state.config.lang=l; }catch(e){} }
+  lang=cfg().lang==='en'?'en':'he'; applyLang();
   $('demo').style.display=demo?'block':'none';
   if(sel>=cfg().zones.length) sel=0;
-  fillTicker(); fillStorage(); render();
+  fillTicker(); fillStorage(); fillUpdate(); render();
 }
-
 // refresh files / status from the TV without losing unsaved edits
 async function refresh(){
   if(demo) return;
   try{ const r=await (await fetch('/api/state',{cache:'no-store'})).json();
-    ['files','fonts','storages','visible','overlayPermission','mediaDir'].forEach(k=>state[k]=r[k]);
-    const f=$('tk_font').value; fillTicker(); $('tk_font').value=f; render(); }catch(e){}
+    ['files','fonts','storages','visible','overlayPermission','storagePermission','mediaDir','update'].forEach(k=>state[k]=r[k]);
+    const f=$('tk_font').value; fillTicker(); $('tk_font').value=f; fillStorage(); fillUpdate(); render(); }catch(e){}
 }
 
 // ---------- windows
 function renderTabs(){
-  $('tabs').innerHTML=cfg().zones.map((z,i)=>`<button class="tab ${i===sel?'sel':''}" data-tab="${i}"><span class="sw" style="background:${COLORS[i%COLORS.length]}"></span>${esc(z.name||('חלון '+(i+1)))}${z.enabled?'':' (כבוי)'}</button>`).join('')+'<button class="tab" id="addZone">+ חלון חדש</button>';
+  $('tabs').innerHTML=cfg().zones.map((z,i)=>`<button class="tab ${i===sel?'sel':''}" data-tab="${i}"><span class="sw" style="background:${COLORS[i%COLORS.length]}"></span>${esc(z.name||('#'+(i+1)))}${z.enabled?'':t('off')}</button>`).join('')+`<button class="tab" id="addZone">${t('newWin')}</button>`;
 }
+function rng(k,label,min,max,v,unit){return `<div><label>${t(label)} <b>${v}${unit===undefined?'%':unit}</b></label><input type="range" min="${min}" max="${max}" data-z="${k}" value="${v}"></div>`;}
 function renderZoneEd(){
-  const z=zone(), opts=POS[z.layout], vis=(state.visible||{})[z.id];
+  const z=zone(), vis=(state.visible||{})[z.id];
+  const bgMode=z.bg==='transparent'?'transparent':(/^(FF)?000000$/i.test(z.bg.replace('#',''))?'black':'color');
   $('zoneEd').innerHTML=`
-    <div class="row"><div><label>שם החלון</label><input type="text" data-z="name" value="${esc(z.name)}"></div>
-    <div><label class="chk" style="margin-top:34px"><input type="checkbox" data-z="enabled" ${z.enabled?'checked':''}> פעיל</label></div></div>
-    <label>סוג תצוגה</label><select data-z="layout">${LAYOUTS.map(l=>`<option value="${l[0]}" ${l[0]===z.layout?'selected':''}>${l[1]}</option>`).join('')}</select>
-    ${opts?`<label>מיקום</label><select data-z="position">${opts.map(o=>`<option value="${o[0]}" ${o[0]===z.position?'selected':''}>${o[1]}</option>`).join('')}</select>`:''}
-    ${z.layout==='custom'?`<div class="row">
-      <div><label>מרחק משמאל: <b>${z.x}%</b></label><input type="range" min="0" max="97" data-z="x" value="${z.x}"></div>
-      <div><label>מרחק מלמעלה: <b>${z.y}%</b></label><input type="range" min="0" max="97" data-z="y" value="${z.y}"></div>
-      <div><label>רוחב: <b>${z.w}%</b></label><input type="range" min="3" max="100" data-z="w" value="${z.w}"></div>
-      <div><label>גובה: <b>${z.h}%</b></label><input type="range" min="3" max="100" data-z="h" value="${z.h}"></div></div>`
-     :z.layout==='fullscreen'?'':`<label>גודל: <b>${z.sizePercent}%</b></label><input type="range" min="5" max="70" data-z="sizePercent" value="${z.sizePercent}">`}
-    <label>שקיפות: <b>${z.opacity}%</b></label><input type="range" min="20" max="100" data-z="opacity" value="${z.opacity}">
-    <div class="row"><div><label>מתי להציג</label><select data-z="mode"><option value="always" ${z.mode==='always'?'selected':''}>כל הזמן</option><option value="interval" ${z.mode==='interval'?'selected':''}>לסירוגין</option></select></div>
-    <div><label>כל תמונה (שניות)</label><input type="number" min="2" data-z="imageSeconds" value="${z.imageSeconds}"></div></div>
-    ${z.mode==='interval'?`<div class="row"><div><label>משך הופעה (שניות)</label><input type="number" min="3" data-z="showSeconds" value="${z.showSeconds}"></div>
-      <div><label>הפסקה (דקות)</label><input type="number" min="1" data-z="intervalMinutes" value="${z.intervalMinutes}"></div></div>`:''}
-    <label class="chk"><input type="checkbox" data-z="mute" ${z.mute?'checked':''}> סרטונים בחלון הזה ללא קול</label>
+    <div class="row"><div><label>${t('winName')}</label><input type="text" data-z="name" value="${esc(z.name)}"></div>
+    <div><label class="chk" style="margin-top:34px"><input type="checkbox" data-z="enabled" ${z.enabled?'checked':''}> ${t('active')}</label></div></div>
+    <div class="row"><div><label>${t('layout')}</label><select data-z="layout">${LAYOUTS.map(l=>opt(l,t('L_'+l),z.layout)).join('')}</select></div>
+    ${POS[z.layout]?`<div><label>${t('position')}</label><select data-z="position">${POS[z.layout].map(p=>opt(p,t('P_'+p),z.position)).join('')}</select></div>`:'<div></div>'}</div>
+    ${z.layout==='custom'?`<div class="row">${rng('x','x',0,97,z.x)}${rng('y','y',0,97,z.y)}${rng('w','w',3,100,z.w)}${rng('h','h',3,100,z.h)}</div>`
+      :z.layout==='fullscreen'?'':`<div class="row">${rng('sizePercent','size',5,70,z.sizePercent)}<div></div></div>`}
+    <div class="row">${rng('opacity','opacity',20,100,z.opacity)}${rng('borderWidth','border',0,20,z.borderWidth,'px')}</div>
+    <div class="row">
+      <div><label>${t('bg')}</label><select id="bgMode">${['black','transparent','color'].map(b=>opt(b,t('B_'+b),bgMode)).join('')}</select></div>
+      <div>${bgMode==='color'?`<label>&nbsp;</label><input type="color" id="bgColor" value="${hex6(z.bg,'#000000')}">`:''}</div>
+    </div>
+    <div class="row">
+      <div><label>${t('borderColor')}</label><input type="color" id="borderColor" value="${hex6(z.borderColor,'#ffffff')}"></div>
+      <div><label>${t('fit')}</label><select data-z="fit">${['contain','cover'].map(f=>opt(f,t('F_'+f),z.fit)).join('')}</select></div>
+    </div>
+    <div class="row">
+      <div><label>${t('when')}</label><select data-z="mode">${opt('always',t('always'),z.mode)}${opt('interval',t('interval'),z.mode)}</select></div>
+      <div><label>${t('order')}</label><select data-z="order">${['sequential','shuffle'].map(o=>opt(o,t('O_'+o),z.order)).join('')}</select></div>
+    </div>
+    ${z.mode==='interval'?`<label>${t('endMode')}</label><select data-z="endMode">${['time','videoEnd','playlistEnd'].map(e=>opt(e,t('E_'+e),z.endMode)).join('')}</select>
+      <div class="row">${z.endMode==='playlistEnd'?'<div></div>':`<div><label>${t('showSec')}</label><input type="number" min="3" data-z="showSeconds" value="${z.showSeconds}"></div>`}
+      <div><label>${t('pauseMin')}</label><input type="number" min="1" data-z="intervalMinutes" value="${z.intervalMinutes}"></div></div>`:''}
+    <div class="row"><div><label>${t('imgSec')}</label><input type="number" min="2" data-z="imageSeconds" value="${z.imageSeconds}"></div><div></div></div>
+    <label class="chk"><input type="checkbox" data-z="mute" ${z.mute?'checked':''}> ${t('mute')}</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <span class="pill ${vis?'on':'off'}"><span class="dot"></span>${vis?'מוצג כעת':'מוסתר כעת'}</span>
-      <button class="sm" data-act="show" data-zone="${esc(z.id)}">הצג</button>
-      <button class="sm" data-act="hide" data-zone="${esc(z.id)}">הסתר</button>
-      ${cfg().zones.length>1?'<button class="sm danger" id="delZone">מחק חלון</button>':''}
+      <span class="pill ${vis?'on':'off'}"><span class="dot"></span>${vis?t('shown'):t('hidden')}</span>
+      <button class="sm" data-act="show" data-zone="${esc(z.id)}">${t('show')}</button>
+      <button class="sm" data-act="hide" data-zone="${esc(z.id)}">${t('hide')}</button>
+      ${cfg().zones.length>1?`<button class="sm danger" id="delZone">${t('delWin')}</button>`:''}
     </div>`;
 }
 function zoneRect(z,th,ttop){
@@ -213,105 +330,151 @@ function zoneRect(z,th,ttop){
   const m=2, mh=2*16/9, p=z.position||'br';
   return [p.endsWith('l')?m:100-s-m, p.startsWith('t')?top0+mh:top0+uh-s-mh, s, s];
 }
+function tickerBand(){ const tk=cfg().ticker, act=tk.enabled&&tk.texts.some(x=>x.trim()); return [act?tk.heightPercent+tk.separatorWidth/10.8:0, tk.position==='top', act]; }
 function renderPreview(){
-  const t=cfg().ticker, act=t.enabled&&t.texts.some(x=>x.trim()), th=act?t.heightPercent:0, ttop=t.position==='top';
+  const tk=cfg().ticker, [th,ttop,act]=tickerBand();
   let html='<div class="app">VLC / STINGTV</div>';
   cfg().zones.forEach((z,i)=>{ if(!z.enabled) return;
     const [l,tp,w,h]=zoneRect(z,th,ttop), c=COLORS[i%COLORS.length];
-    html+=`<div class="ov" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background:${c};opacity:${z.opacity/100};${i===sel?'outline:3px solid #fff':''}">${esc(z.name)}${z.playlist.length?'':'<br>(אין קבצים)'}</div>`;});
-  if(act){ const first=t.texts.find(x=>x.trim());
-    html+=`<div class="tk" style="${ttop?'top':'bottom'}:0;height:${th}%;background:${hexA(t.bg)};color:${t.color};font-weight:${t.bold?700:400};font-size:${Math.max(8,th*t.fontSizePercent/100*0.36*6)}px;font-family:${t.font.startsWith('file:')?'sans-serif':t.font}">${esc(first)}</div>`; }
+    const bw=z.borderWidth?Math.max(1,z.borderWidth/3):0, bg=z.bg==='transparent'?`repeating-conic-gradient(${c}66 0 25%,${c}22 0 50%) 0 0/12px 12px`:c;
+    html+=`<div class="ov ${i===sel?'sel':''}" data-zi="${i}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background:${bg};opacity:${z.opacity/100};${bw?`border:${bw}px solid ${hex6(z.borderColor,'#fff')};`:''}">${esc(z.name)}${z.playlist.length?'':'<br>'+t('noFiles')}${i===sel?'<span class="rs" data-rs="1"></span>':''}</div>`;});
+  if(act){ const first=tk.texts.find(x=>x.trim()), sep=tk.separatorWidth?`border-${ttop?'bottom':'top'}:${Math.max(1,tk.separatorWidth/2)}px solid ${hex6(tk.separatorColor,'#ffaa28')};`:'';
+    html+=`<div class="tk" style="${ttop?'top':'bottom'}:0;height:${th}%;background:${hexA(tk.bg)};color:${tk.color};${sep}font-weight:${tk.bold?700:400};font-size:${Math.max(8,tk.heightPercent*tk.fontSizePercent/100*2.1)}px;font-family:${tk.font.startsWith('file:')?'sans-serif':tk.font};direction:${/[֐-׿]/.test(first)?'rtl':'ltr'}">${esc(first)}</div>`; }
   $('tv').innerHTML=html;
 }
 function hexA(s){ s=(s||'#CC000000').replace('#',''); if(s.length===8) return '#'+s.slice(2)+s.slice(0,2); return '#'+s; }
+function hex6(s,d){ if(!s) return d; s=s.replace('#',''); if(s.length===8) s=s.slice(2); return s.length===6?'#'+s:d; }
+
+// ---------- drag & resize on the preview
+{
+  let drag=null;
+  const tv=$('tv');
+  tv.addEventListener('pointerdown',e=>{
+    const el=e.target.closest('.ov'); if(!el) return;
+    const i=+el.dataset.zi; if(i!==sel){ sel=i; render(); }
+    const z=zone(), [th,ttop]=tickerBand();
+    if(z.layout!=='custom'){ const [l,tp,w,h]=zoneRect(z,th,ttop); Object.assign(z,{layout:'custom',x:Math.round(l),y:Math.round(tp),w:Math.round(w),h:Math.round(h)}); }
+    const r=tv.getBoundingClientRect();
+    drag={mode:e.target.dataset.rs?'resize':'move',sx:e.clientX,sy:e.clientY,r,x:z.x,y:z.y,w:z.w,h:z.h};
+    try{ tv.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault(); renderPreview();
+  });
+  tv.addEventListener('pointermove',e=>{
+    if(!drag) return; const z=zone();
+    const dx=(e.clientX-drag.sx)/drag.r.width*100, dy=(e.clientY-drag.sy)/drag.r.height*100;
+    if(drag.mode==='move'){ z.x=Math.round(Math.max(0,Math.min(100-z.w,drag.x+dx))); z.y=Math.round(Math.max(0,Math.min(100-z.h,drag.y+dy))); }
+    else { z.w=Math.round(Math.max(3,Math.min(100-z.x,drag.w+dx))); z.h=Math.round(Math.max(3,Math.min(100-z.y,drag.h+dy))); }
+    renderPreview();
+  });
+  const end=()=>{ if(drag){ drag=null; renderZoneEd(); } };
+  tv.addEventListener('pointerup',end); tv.addEventListener('pointercancel',end);
+}
 
 // ---------- playlist (per window)
 function renderList(){
-  const z=zone(); $('plTitle').textContent='פלייליסט של החלון: '+(z.name||'');
-  const files=state.files, inPl=z.playlist.filter(n=>files.some(f=>f.name===n));
-  const rows=[...inPl.map(n=>({...files.find(f=>f.name===n),on:true})),...files.filter(f=>!inPl.includes(f.name)).map(f=>({...f,on:false}))];
+  const z=zone(); $('plTitle').textContent=t('plTitle')+(z.name||'');
+  const files=state.files, inPl=z.playlist.filter(n=>isUrl(n)||files.some(f=>f.name===n));
+  const rows=[...inPl.map(n=>isUrl(n)?{name:n,url:true,on:true}:{...files.find(f=>f.name===n),on:true}),...files.filter(f=>!inPl.includes(f.name)).map(f=>({...f,on:false}))];
   $('list').innerHTML=rows.length?rows.map(o=>{
     const i=inPl.indexOf(o.name), url='/media/'+encodeURIComponent(o.name);
-    const used=cfg().zones.filter(x=>x!==z&&x.playlist.includes(o.name)).map(x=>x.name).join(', ');
+    const used=o.url?'':cfg().zones.filter(x=>x!==z&&x.playlist.includes(o.name)).map(x=>x.name).join(', ');
+    const kind=o.url?(isYt(o.name)?t('yt'):t('web')):(o.video?t('video'):t('image'));
+    const thumb=o.url?(isYt(o.name)?'▶ YT':'WEB'):(o.video?t('video'):(demo?t('image'):''));
     return `<div class="item ${o.on?'':'dis'}">
-      <input type="checkbox" data-pl="${esc(o.name)}" ${o.on?'checked':''} aria-label="כלול בפלייליסט">
-      <div class="thumb" style="${!o.video&&!demo?`background-image:url('${url}')`:''}">${o.video?'וידאו':(demo?'תמונה':'')}</div>
-      <div class="name">${esc(o.name)}<small>${o.video?'וידאו':'תמונה'} · ${(o.size/1048576).toFixed(1)} MB${used?' · גם ב: '+esc(used):''}</small></div>
-      ${o.on?`<button class="sm" data-mv="${i}" data-d="-1" aria-label="למעלה">▲</button><button class="sm" data-mv="${i}" data-d="1" aria-label="למטה">▼</button>`:''}
-      <button class="sm danger" data-del="${esc(o.name)}" aria-label="מחק">🗑</button></div>`;}).join(''):'<p class="muted">עדיין לא הועלו קבצים.</p>';
+      ${o.url?'<span style="width:13px"></span>':`<input type="checkbox" data-pl="${esc(o.name)}" ${o.on?'checked':''} aria-label="${t('inPl')}">`}
+      <div class="thumb" style="${!o.url&&!o.video&&!demo?`background:url('${url}') center/contain no-repeat,repeating-conic-gradient(#333 0 25%,#1a1a1a 0 50%) 0 0/10px 10px`:''}">${thumb}</div>
+      <div class="name" dir="auto">${esc(o.name)}<small>${kind}${o.size?' · '+(o.size/1048576).toFixed(1)+' MB':''}${used?t('alsoIn')+esc(used):''}</small></div>
+      ${o.on?`<button class="sm" data-mv="${i}" data-d="-1" aria-label="${t('up')}">▲</button><button class="sm" data-mv="${i}" data-d="1" aria-label="${t('down')}">▼</button>`:''}
+      ${o.url?`<button class="sm danger" data-rmurl="${esc(o.name)}" aria-label="${t('del')}">✕</button>`:`<button class="sm danger" data-del="${esc(o.name)}" aria-label="${t('del')}">🗑</button>`}</div>`;}).join(''):`<p class="muted">${t('noUploads')}</p>`;
 }
 
 // ---------- ticker
 function fillTicker(){
-  const t=cfg().ticker;
-  $('tk_enabled').checked=t.enabled; $('tk_bold').checked=t.bold;
-  ['position','gapSeconds','heightPercent','fontSizePercent','speed'].forEach(k=>$('tk_'+k).value=t[k]);
-  $('tk_color').value=hex6(t.color,'#ffffff'); $('tk_bgc').value=hex6(t.bg,'#000000');
-  const a=(t.bg||'').replace('#',''); $('tk_bga').value=a.length===8?Math.round(parseInt(a.slice(0,2),16)/2.55):100;
-  $('tk_font').innerHTML=SYSFONTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')+(state.fonts||[]).map(f=>`<option value="file:${esc(f)}">${esc(f)}</option>`).join('');
-  $('tk_font').value=t.font; if(!$('tk_font').value) $('tk_font').value='sans-serif';
-  if(!t.texts.length) t.texts.push('');
+  const tk=cfg().ticker;
+  $('tk_enabled').checked=tk.enabled; $('tk_bold').checked=tk.bold;
+  ['position','gapSeconds','heightPercent','fontSizePercent','speed','separatorWidth'].forEach(k=>$('tk_'+k).value=tk[k]);
+  $('tk_color').value=hex6(tk.color,'#ffffff'); $('tk_bgc').value=hex6(tk.bg,'#000000'); $('tk_sepc').value=hex6(tk.separatorColor,'#ffaa28');
+  const a=(tk.bg||'').replace('#',''); $('tk_bga').value=a.length===8?Math.round(parseInt(a.slice(0,2),16)/2.55):100;
+  $('tk_font').innerHTML=SYSFONTS.map(f=>opt(f[0],t(f[1]),tk.font)).join('')+(state.fonts||[]).map(f=>opt('file:'+f,f,tk.font)).join('');
+  if(!$('tk_font').value) $('tk_font').value='sans-serif';
+  if(!tk.texts.length) tk.texts.push('');
   renderTexts();
 }
 function renderTexts(){
-  $('texts').innerHTML=cfg().ticker.texts.map((s,i)=>`<div class="txtrow"><input type="text" data-tx="${i}" value="${esc(s)}" placeholder="טקסט הודעה ${i+1}"><button class="sm" data-txdel="${i}" aria-label="מחק הודעה">✕</button></div>`).join('');
+  $('texts').innerHTML=cfg().ticker.texts.map((s,i)=>`<div class="txtrow"><input type="text" dir="auto" data-tx="${i}" value="${esc(s)}" placeholder="${t('msg')}${i+1}"><button class="sm" data-txdel="${i}" aria-label="${t('delMsg')}">✕</button></div>`).join('');
 }
-function hex6(s,d){ if(!s) return d; s=s.replace('#',''); if(s.length===8) s=s.slice(2); return s.length===6?'#'+s:d; }
 function readTicker(){
-  const t=cfg().ticker;
-  t.enabled=$('tk_enabled').checked; t.bold=$('tk_bold').checked; t.position=$('tk_position').value; t.font=$('tk_font').value;
-  ['gapSeconds','heightPercent','fontSizePercent','speed'].forEach(k=>t[k]=parseInt($('tk_'+k).value)||0);
-  t.color=$('tk_color').value.toUpperCase();
+  const tk=cfg().ticker;
+  tk.enabled=$('tk_enabled').checked; tk.bold=$('tk_bold').checked; tk.position=$('tk_position').value; tk.font=$('tk_font').value||'sans-serif';
+  ['gapSeconds','heightPercent','fontSizePercent','speed','separatorWidth'].forEach(k=>tk[k]=parseInt($('tk_'+k).value)||0);
+  tk.color=$('tk_color').value.toUpperCase();
   const al=Math.round(parseInt($('tk_bga').value)*2.55).toString(16).padStart(2,'0').toUpperCase();
-  t.bg='#'+al+$('tk_bgc').value.slice(1).toUpperCase();
-  $('v_height').textContent=t.heightPercent+'%'; $('v_font').textContent=t.fontSizePercent+'%';
-  $('v_speed').textContent=t.speed; $('v_bga').textContent=$('tk_bga').value+'%';
+  tk.bg='#'+al+$('tk_bgc').value.slice(1).toUpperCase();
+  tk.separatorColor='#FF'+$('tk_sepc').value.slice(1).toUpperCase();
+  $('v_height').textContent=tk.heightPercent+'%'; $('v_font').textContent=tk.fontSizePercent+'%';
+  $('v_speed').textContent=tk.speed; $('v_bga').textContent=$('tk_bga').value+'%'; $('v_sep').textContent=tk.separatorWidth+'px';
 }
 
-// ---------- storage
+// ---------- storage & update
 function fillStorage(){
-  $('storage').innerHTML=(state.storages||[]).map(s=>`<option value="${s.index}">${esc(s.label)}${s.free?` – פנוי ${(s.free/1e9).toFixed(1)} GB`:''}</option>`).join('');
-  $('storage').value=cfg().storageIndex; $('mediaDir').textContent=state.mediaDir||'';
+  const custom=!!(cfg().mediaPath||'').trim();
+  $('storage').innerHTML=(state.storages||[]).map(s=>opt(String(s.index),(s.kind==='internal'?t('internal'):s.kind==='usb'?t('usb')+s.index:t('other')+s.index)+(s.free?t('free')+(s.free/1e9).toFixed(1)+' GB':''),custom?'':String(cfg().storageIndex))).join('')
+    +(custom?opt('custom',t('custom'),'custom'):'');
+  $('mediaDir').textContent=custom?cfg().mediaPath:(state.mediaDir||'');
   $('autoStart').checked=cfg().autoStart;
   const f=state.fonts||[];
-  $('fontList').innerHTML=f.length?'<label>גופנים שהועלו</label>'+f.map(n=>`<div class="item"><div class="name">${esc(n)}</div><button class="sm danger" data-del="${esc(n)}">🗑</button></div>`).join(''):'';
+  $('fontList').innerHTML=f.length?`<label>${t('fontsUp')}</label>`+f.map(n=>`<div class="item"><div class="name">${esc(n)}</div><button class="sm danger" data-del="${esc(n)}">🗑</button></div>`).join(''):'';
+}
+function fillUpdate(){
+  const u=state.update||{};
+  $('up_repo').value=u.repo||''; $('up_auto').checked=u.auto!==false;
+  $('up_token').value=''; $('up_token').placeholder=u.hasToken?t('hasToken'):'github_pat_…';
+  $('upInfo').textContent=t('curBuild')+(u.current||'?')+(u.latest?t('latest')+u.latest:'')+(u.status?t('status')+u.status:'');
 }
 
 function render(){
   readTicker();
-  const p=$('perm'); p.className='pill '+(state.overlayPermission?'on':'off');
-  p.lastElementChild.textContent=state.overlayPermission?'הרשאה תקינה':'חסרה הרשאת תצוגה מעל אפליקציות';
-  $('grantBtn').style.display=state.overlayPermission?'none':'inline-block';
+  const p=$('perm'), okP=state.overlayPermission;
+  p.className='pill '+(okP?'on':'off'); p.lastElementChild.textContent=okP?t('permOk'):t('permBad');
+  $('grantBtn').style.display=okP&&state.storagePermission?'none':'inline-block';
   renderTabs(); renderZoneEd(); renderPreview(); renderList();
 }
 
 // ---------- events
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.id==='lang'){ lang=el.value; cfg().lang=lang; try{localStorage.setItem('tvo-lang',lang);}catch(err){} applyLang(); fillTicker(); fillStorage(); fillUpdate(); render(); return; }
   if(el.dataset.z){ const k=el.dataset.z, z=zone();
     z[k]=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?(parseInt(el.value)||0):el.value;
-    if(el.type==='range'){ const b=el.previousElementSibling&&el.previousElementSibling.querySelector('b'); if(b) b.textContent=el.value+'%'; renderPreview(); }
-    else if(el.tagName==='SELECT'||el.type==='checkbox'){ if(k==='layout'&&POS[z.layout]&&!POS[z.layout].some(o=>o[0]===z.position)) z.position=POS[z.layout][0][0]; render(); }
+    if(el.type==='range'){ const b=el.previousElementSibling&&el.previousElementSibling.querySelector('b'); if(b) b.textContent=el.value+(k==='borderWidth'?'px':'%'); renderPreview(); }
+    else if(el.tagName==='SELECT'||el.type==='checkbox'){ if(k==='layout'&&POS[z.layout]&&!POS[z.layout].includes(z.position)) z.position=POS[z.layout][0]; render(); }
     else { renderTabs(); renderPreview(); }
     return; }
+  if(el.id==='bgMode'){ const z=zone(); z.bg=el.value==='transparent'?'transparent':el.value==='black'?'#FF000000':'#FF333333'; render(); return; }
+  if(el.id==='bgColor'){ zone().bg='#FF'+el.value.slice(1).toUpperCase(); renderPreview(); return; }
+  if(el.id==='borderColor'){ zone().borderColor='#FF'+el.value.slice(1).toUpperCase(); renderPreview(); return; }
   if(el.dataset.tx!==undefined){ cfg().ticker.texts[+el.dataset.tx]=el.value; renderPreview(); return; }
   if(el.dataset.pl!==undefined){ const z=zone(), n=el.dataset.pl; if(el.checked){ if(!z.playlist.includes(n)) z.playlist.push(n);} else z.playlist=z.playlist.filter(x=>x!==n); render(); return; }
   if(el.id&&el.id.startsWith('tk_')){ readTicker(); renderPreview(); return; }
-  if(el.id==='storage'){ cfg().storageIndex=parseInt(el.value)||0; return; }
+  if(el.id==='storage'){ if(el.value!=='custom'){ cfg().storageIndex=parseInt(el.value)||0; cfg().mediaPath=''; fillStorage(); } return; }
   if(el.id==='autoStart'){ cfg().autoStart=el.checked; }
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b) return;
+  if(b.closest('.modal')) return;
   if(b.dataset.tab!==undefined){ sel=+b.dataset.tab; render(); }
-  else if(b.id==='addZone'){ const n=cfg().zones.length+1; let id='z'+Date.now().toString(36);
-    cfg().zones.push({id,name:'חלון '+n,enabled:true,layout:'custom',position:'br',sizePercent:25,x:5,y:8,w:25,h:25,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,playlist:[]});
+  else if(b.id==='addZone'){ const n=cfg().zones.length+1;
+    cfg().zones.push({id:'z'+Date.now().toString(36),name:(lang==='he'?'חלון ':'Window ')+n,enabled:true,layout:'custom',position:'br',sizePercent:25,x:5,y:8,w:25,h:25,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'#FF000000',fit:'contain',borderWidth:0,borderColor:'#FFFFFFFF',playlist:[]});
     sel=cfg().zones.length-1; render(); }
-  else if(b.id==='delZone'){ if(await ask('למחוק את החלון "'+zone().name+'"?')){ cfg().zones.splice(sel,1); sel=0; render(); } }
+  else if(b.id==='delZone'){ if(await ask(t('confirmDelWin',zone().name))){ cfg().zones.splice(sel,1); sel=0; render(); } }
   else if(b.dataset.mv!==undefined){ const z=zone(), i=+b.dataset.mv, j=i+(+b.dataset.d); if(j>=0&&j<z.playlist.length){ [z.playlist[i],z.playlist[j]]=[z.playlist[j],z.playlist[i]]; render(); } }
-  else if(b.dataset.del!==undefined){ const n=b.dataset.del; if(!(await ask('למחוק את הקובץ '+n+' מהממיר?'))) return;
+  else if(b.dataset.rmurl!==undefined){ const z=zone(); z.playlist=z.playlist.filter(x=>x!==b.dataset.rmurl); render(); }
+  else if(b.id==='addUrl'){ const u=$('urlIn').value.trim(); if(!/^https?:\/\/\S+$/i.test(u)){ toast(t('badUrl'),true); return; }
+    if(!zone().playlist.includes(u)) zone().playlist.push(u); $('urlIn').value=''; render(); }
+  else if(b.dataset.del!==undefined){ const n=b.dataset.del; if(!(await ask(t('confirmDelFile',n)))) return;
     if(!demo) await fetch('/api/delete?name='+encodeURIComponent(n),{method:'POST'});
     state.files=state.files.filter(f=>f.name!==n); state.fonts=(state.fonts||[]).filter(f=>f!==n);
-    cfg().zones.forEach(z=>z.playlist=z.playlist.filter(x=>x!==n)); fillStorage(); const f=$('tk_font').value; fillTicker(); render(); toast('נמחק'); }
+    cfg().zones.forEach(z=>z.playlist=z.playlist.filter(x=>x!==n)); fillStorage(); fillTicker(); render(); toast(t('deleted')); }
   else if(b.dataset.act){ const q=b.dataset.zone?'?zone='+encodeURIComponent(b.dataset.zone):'';
     if(demo){ cfg().zones.forEach(z=>{ if(!b.dataset.zone||z.id===b.dataset.zone) state.visible[z.id]=b.dataset.act==='show'; }); render(); return; }
     await fetch('/api/'+b.dataset.act+q,{method:'POST'}); setTimeout(refresh,500); }
@@ -320,29 +483,71 @@ document.addEventListener('click',async e=>{
   else if(b.id==='saveBtn') save();
   else if(b.id==='reloadBtn') load();
   else if(b.id==='grantBtn') grant();
+  else if(b.id==='pickDir') pickDir();
+  else if(b.id==='upSave') saveUpdate(true);
+  else if(b.id==='upCheck') checkUpdate();
 });
 
 async function save(){
   readTicker(); const c=cfg(); c.ticker.texts=c.ticker.texts.map(s=>s.trim()).filter(Boolean);
   if(!demo){ const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
-    if(!r.ok){toast('שגיאה בשמירה',true);return;} renderTexts(); setTimeout(refresh,900); } else renderTexts();
-  toast('נשמר – המסך מתעדכן');
+    if(!r.ok){toast(t('saveErr'),true);return;} setTimeout(refresh,900); }
+  if(!c.ticker.texts.length) c.ticker.texts.push(''); renderTexts();
+  toast(t('saved'));
 }
 async function grant(){
-  if(demo){ toast('בממיר: מאשרים את החלון "Allow USB debugging"'); return; }
-  toast('מתחבר… אשר את החלון בטלוויזיה (Always allow + OK)');
+  if(demo){ toast(t('demoGrant')); return; }
+  toast(t('grantWait'));
   try{ const r=await (await fetch('/api/grant',{method:'POST'})).json();
-    toast(r.overlayPermission?'ההרשאה הופעלה ✔':'לא הצליח: '+r.result, !r.overlayPermission); setTimeout(refresh,800);
-  }catch(e){ toast('שגיאה בחיבור',true); }
+    toast(r.overlayPermission?t('grantOk'):t('grantFail')+r.result, !r.overlayPermission); setTimeout(refresh,800);
+  }catch(e){ toast(t('connErr'),true); }
 }
-function toast(t,bad){const e=$('toast');e.textContent=t;e.style.background=bad?'var(--bad)':'var(--ok)';e.style.color=bad?'#fff':'#0b2a1c';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',bad?6000:2500);}
-function ask(msg){ return new Promise(res=>{ const d=document.createElement('div');
-  d.style.cssText='position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:10';
-  d.innerHTML=`<div class="card" style="max-width:360px"><p>${esc(msg)}</p><div style="display:flex;gap:8px"><button class="pri">כן</button><button>ביטול</button></div></div>`;
+async function saveUpdate(show){
+  const body={repo:$('up_repo').value.trim(),auto:$('up_auto').checked}; if($('up_token').value.trim()) body.token=$('up_token').value.trim();
+  if(!demo) await fetch('/api/update/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(show) toast(t('saved')); if(!demo) setTimeout(refresh,400);
+}
+async function checkUpdate(){
+  if(demo){ toast('up-to-date'); return; }
+  await saveUpdate(false); toast(t('checking'));
+  try{ const r=await (await fetch('/api/update/check',{method:'POST'})).json(); toast(r.result,/ERROR|fail/i.test(r.result)); setTimeout(refresh,800); }
+  catch(e){ toast(t('connErr'),true); }
+}
+
+// folder picker
+async function pickDir(){
+  const d=document.createElement('div'); d.className='modal'; document.body.appendChild(d);
+  const close=()=>d.remove();
+  d.addEventListener('click',e=>{ if(e.target===d) close(); });
+  async function show(path){
+    let r;
+    if(demo) r={path:path||'/storage/emulated/0',parent:path&&path!=='/storage/emulated/0'?'/storage/emulated/0':'',writable:true,dirs:path?[]:['Movies','Pictures','Download','Ads'],roots:['/storage/emulated/0'],storagePermission:false};
+    else { try{ r=await (await fetch('/api/browse?path='+encodeURIComponent(path||cfg().mediaPath||''))).json(); }catch(e){ toast(t('connErr'),true); close(); return; } }
+    d.innerHTML=`<div class="card"><h2>${t('pickTitle')}</h2>
+      <div class="tabs">${r.roots.map(x=>`<button class="sm tab" data-go="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <code>${esc(r.path)}</code>${r.storagePermission?'':`<p class="muted" style="color:var(--bad)">${t('noPerm')}</p>`}
+      <div class="dirs">${r.parent?`<button data-go="${esc(r.parent)}">${t('up1')}</button>`:''}${r.dirs.map(n=>`<button data-go="${esc(r.path+'/'+n)}">📁 ${esc(n)}</button>`).join('')}</div>
+      <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="newDir" placeholder="${t('newDirName')}"><button class="sm" id="mk">${t('mkdir')}</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="pri" id="use">${t('choose')}</button><button id="reset">${t('resetDir')}</button><button id="cx">${t('cancel')}</button></div></div>`;
+    d.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>show(x.dataset.go));
+    d.querySelector('#cx').onclick=close;
+    d.querySelector('#reset').onclick=()=>{ cfg().mediaPath=''; fillStorage(); close(); };
+    d.querySelector('#use').onclick=()=>{ if(!r.writable){ toast(t('notWritable'),true); return; } cfg().mediaPath=r.path; fillStorage(); close(); };
+    d.querySelector('#mk').onclick=async()=>{ const n=d.querySelector('#newDir').value.trim(); if(!n) return;
+      if(demo){ show(r.path+'/'+n); return; }
+      const m=await (await fetch('/api/mkdir?path='+encodeURIComponent(r.path)+'&name='+encodeURIComponent(n),{method:'POST'})).json();
+      if(m.ok) show(m.path); else toast(t('notWritable'),true); };
+  }
+  show('');
+}
+
+function toast(s,bad){const e=$('toast');e.textContent=s;e.style.background=bad?'var(--bad)':'var(--ok)';e.style.color=bad?'#fff':'#0b2a1c';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',bad?7000:2500);}
+function ask(msg){ return new Promise(res=>{ const d=document.createElement('div'); d.className='modal';
+  d.innerHTML=`<div class="card" style="max-width:360px"><p>${esc(msg)}</p><div style="display:flex;gap:8px"><button class="pri">${t('yes')}</button><button>${t('cancel')}</button></div></div>`;
   const [y,n]=d.querySelectorAll('button'); y.onclick=()=>{d.remove();res(true);}; n.onclick=()=>{d.remove();res(false);};
   document.body.appendChild(d); y.focus(); }); }
 
-// ---------- uploads
+// uploads
 const drop=$('drop');
 drop.onclick=e=>{ if(e.target.tagName!=='INPUT') $('file').click(); };
 $('file').onchange=e=>upload([...e.target.files]);
@@ -352,15 +557,16 @@ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hover');upload([...e.d
 async function upload(files){
   const ok=/\.(jpe?g|png|webp|bmp|gif|mp4|mkv|webm|mov|m4v|3gp|ttf|otf)$/i;
   for(const f of files){
-    if(!ok.test(f.name)){toast('סוג קובץ לא נתמך: '+f.name,true);continue;}
-    $('upMsg').textContent='מעלה: '+f.name;
-    if(demo){ if(/\.(ttf|otf)$/i.test(f.name)) state.fonts.push(f.name);
+    if(!ok.test(f.name)){toast(t('badType')+f.name,true);continue;}
+    $('upMsg').textContent=t('uploading')+f.name;
+    const isFont=/\.(ttf|otf)$/i.test(f.name);
+    if(demo){ if(isFont) state.fonts.push(f.name);
       else { const v=/\.(mp4|mkv|webm|mov|m4v|3gp)$/i.test(f.name); state.files.push({name:f.name,size:f.size,video:v}); if(!zone().playlist.includes(f.name)) zone().playlist.push(f.name);} continue; }
     await new Promise(res=>{ const x=new XMLHttpRequest();
       x.open('PUT','/api/upload?name='+encodeURIComponent(f.name)); $('bar').style.display='block';
       x.upload.onprogress=e=>{ if(e.lengthComputable) $('bar').firstElementChild.style.width=(e.loaded/e.total*100)+'%'; };
-      x.onload=x.onerror=()=>{ if(x.status!==200) toast('העלאה נכשלה: '+f.name,true);
-        else if(!/\.(ttf|otf)$/i.test(f.name) && !zone().playlist.includes(f.name)) zone().playlist.push(f.name);
+      x.onload=x.onerror=()=>{ if(x.status!==200) toast(t('upFail')+f.name,true);
+        else if(!isFont && !zone().playlist.includes(f.name)) zone().playlist.push(f.name);
         res(); };
       x.send(f); });
   }

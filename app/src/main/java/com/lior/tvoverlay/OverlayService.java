@@ -70,6 +70,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
         server.start();
         running = true;
         applyConfig();
+        Updater.startSchedule(this);
     }
 
     @Override
@@ -86,8 +87,9 @@ public class OverlayService extends Service implements ZonePlayer.Host {
     public void onDestroy() {
         running = false;
         h.removeCallbacksAndMessages(null);
-        for (ZonePlayer p : players) p.stop();
+        for (ZonePlayer p : players) p.destroy();
         if (ticker != null) ticker.stop();
+        Updater.stopSchedule();
         if (server != null) server.shutdown();
         super.onDestroy();
     }
@@ -103,8 +105,8 @@ public class OverlayService extends Service implements ZonePlayer.Host {
                 NotificationManager.IMPORTANCE_LOW));
         String ip = NetUtil.localIp();
         Notification n = new Notification.Builder(this, "overlay")
-                .setContentTitle("TV Overlay פעיל")
-                .setContentText("ניהול: http://" + (ip == null ? "<IP>" : ip) + ":" + PORT)
+                .setContentTitle("TV Overlay")
+                .setContentText("http://" + (ip == null ? "<IP>" : ip) + ":" + PORT)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setOngoing(true)
                 .build();
@@ -119,7 +121,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
 
     /** Main thread only. */
     private void applyConfig() {
-        for (ZonePlayer p : players) p.stop();
+        for (ZonePlayer p : players) p.destroy();
         players.clear();
         ticker.start(cfg.ticker);
 
@@ -184,6 +186,12 @@ public class OverlayService extends Service implements ZonePlayer.Host {
     }
 
     public File getMediaDir() {
+        if (cfg.mediaPath != null && !cfg.mediaPath.trim().isEmpty()) {
+            File c = new File(cfg.mediaPath.trim());
+            //noinspection ResultOfMethodCallIgnored
+            c.mkdirs();
+            if (c.isDirectory()) return c;
+        }
         List<File> roots = storageRoots();
         int i = cfg.storageIndex;
         File root = (i >= 0 && i < roots.size()) ? roots.get(i) : roots.get(0);
@@ -207,7 +215,7 @@ public class OverlayService extends Service implements ZonePlayer.Host {
             o.put("path", new File(r, "media").getAbsolutePath());
             boolean removable = false;
             try { removable = Environment.isExternalStorageRemovable(r); } catch (Exception ignored) { }
-            o.put("label", i == 0 ? "זיכרון פנימי של הממיר" : (removable ? "דיסק און קי / כרטיס " + i : "אחסון נוסף " + i));
+            o.put("kind", i == 0 ? "internal" : (removable ? "usb" : "other"));
             try {
                 StatFs st = new StatFs(r.getAbsolutePath());
                 o.put("free", st.getAvailableBytes());
@@ -216,6 +224,28 @@ public class OverlayService extends Service implements ZonePlayer.Host {
             a.put(o);
         }
         return a;
+    }
+
+    /** Top-level folders the user can browse to pick a custom media folder */
+    public List<File> browseRoots() {
+        List<File> out = new ArrayList<>();
+        for (File r : storageRoots()) {
+            String p = r.getAbsolutePath();
+            int i = p.indexOf("/Android/data/");
+            File top = i > 0 ? new File(p.substring(0, i)) : r;
+            if (!out.contains(top)) out.add(top);
+        }
+        return out;
+    }
+
+    public static boolean hasStoragePermission(android.content.Context c) {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        return c.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    public static boolean isEnglish(android.content.Context c) {
+        return "en".equals(Config.load(new File(c.getFilesDir(), "config.json")).lang);
     }
 
     public Config getConfig() {

@@ -1,103 +1,109 @@
-# TV Overlay – פרסומות מעל כל אפליקציה ב-Android TV
+# TV Overlay – ads & info on top of any Android TV app
 
-אפליקציה ל-Android TV (Xiaomi Mi Box, Chromecast with Google TV, Nvidia Shield וכו').
-היא מציגה תמונות, סרטוני MP4 ופס הודעות רץ **מעל** האפליקציה שרצה, למשל VLC, STINGTV או YouTube.
-השלט ממשיך לשלוט באפליקציה שמתחת, והקול שלה ממשיך לעבוד (הסרטונים מושתקים כברירת מחדל).
+An Android TV app (Xiaomi Mi Box, Chromecast with Google TV, Nvidia Shield, …) for businesses.
+It shows images, MP4 videos, YouTube and a scrolling ticker **on top of** whatever is playing, such as VLC, STINGTV or YouTube.
+The remote keeps controlling the app underneath, and its sound keeps playing (overlay videos are muted by default).
 
-## מה יש באפליקציה
-- **כמה חלונות במקביל.** לכל חלון יש פלייליסט, מיקום, גודל, שקיפות ותזמון משלו.
-  סוגי חלון: פינה (16:9), פס צד, באנר עליון או תחתון, מסך מלא, או **מיקום חופשי** (X, Y, רוחב, גובה באחוזים).
-- **תזמון לכל חלון:** "כל הזמן", או "לסירוגין" (לדוגמה: 30 שניות כל 5 דקות).
-- **פס הודעות רץ:** כמה הודעות שרצות אחת אחרי השנייה, בתחתית או בראש המסך.
-  אפשר לשנות גובה פס, גודל גופן, מהירות, צבעים ושקיפות. יש גופני מערכת, או גופן שמעלים (TTF/OTF, למשל Heebo).
-  טקסט בעברית נכנס משמאל, טקסט באנגלית מימין.
-- **אחסון לבחירה:** זיכרון פנימי של הממיר, או דיסק און קי / כרטיס SD שמחוברים אליו.
-- **הרשאה בלי מחשב:** כפתור באפליקציה שמפעיל את ההרשאה דרך ADB של הממיר עצמו.
+The app UI and the web control panel are available in **Hebrew and English**.
 
-> **הערה על "אחד ליד השני":** Android TV לא מאפשר לאפליקציה אחרת לכווץ את VLC או את STINGTV.
-> החלונות מונחים מעל התמונה ומכסים חלק ממנה.
-> **ביצועים:** כמה סרטונים שמתנגנים בבת אחת מעמיסים על ממיר חלש. ב-Mi Box מומלץ עד 2 חלונות וידאו, והשאר תמונות.
+## Features
+- **Multiple windows at once.** Each window has its own playlist, position, size, opacity, frame and schedule.
+  - Layouts: corner (16:9), side bar, top/bottom banner, full screen, or **free position**.
+  - In the panel you **drag windows** on the screen preview and resize them from the corner handle.
+- **Playlist content:** images, videos, **YouTube** (a video or a whole playlist) and web pages.
+- **Play order:** in order or shuffle.
+- **Schedule:** always on, or on/off (e.g. 30 s every 5 min). Options for when to disappear:
+  exactly on time, on time but finish the running video, or after one round of the playlist.
+- **Look:**
+  - Frame around each window (width and colour).
+  - Black, coloured or **transparent background**, so PNG logos keep their transparency.
+  - Image fit: contain or cover.
+- **Ticker:**
+  - Several messages that run one after another, at the top or bottom of the screen.
+  - Adjustable bar height, font size, speed, colours and opacity.
+  - **Separator line** between the bar and the picture.
+  - System fonts, or upload your own TTF/OTF (e.g. Heebo).
+  - Hebrew enters from the left, Latin text from the right.
+- **Storage:** TV box internal storage, a USB drive or SD card, or **any folder you pick** with the built-in folder browser.
+- **No PC needed for permissions.** The app uses the box's own ADB (127.0.0.1:5555) to grant itself:
+  - display over other apps
+  - storage access
+  - installing updates
+- **Self-update from GitHub Releases.** It checks every 6 hours or on demand, and installs silently through local ADB, or with a confirm prompt.
+- Starts on boot, and again right after an update.
 
-## ניהול
-מטלפון או ממחשב באותה רשת נכנסים לכתובת `http://<IP-של-הממיר>:8080`. הכתובת מופיעה במסך האפליקציה בממיר.
+> **About "side by side":** Android TV doesn't let one app shrink another (VLC / STINGTV).
+> Windows sit on top of the picture and cover part of it.
+> **Performance:** a Mi Box handles about 2 video/YouTube windows at once comfortably. Use images for the rest.
 
-## איפה הקבצים נשמרים
-- ברירת מחדל: `Android/data/com.lior.tvoverlay/files/media` בזיכרון הפנימי של הממיר.
-- אם מחברים דיסק און קי, מופיעה בלוח הניהול אפשרות לשמור עליו: `<USB>/Android/data/com.lior.tvoverlay/files/media`.
-- ההגדרות והגופנים נשמרים בזיכרון הפרטי של האפליקציה.
-- הסרת האפליקציה מוחקת גם את הקבצים.
+## Control panel
+From a phone or PC on the same network, open `http://<TV-box-IP>:8080`. The address is shown on the app's TV screen.
 
----|---|
-| חלון בפינה | חלון 16:9 באחת מארבע הפינות (כמו תמונה-בתוך-תמונה) |
-| פס צד | פס אנכי בצד ימין או שמאל, לצד התוכן |
-| באנר עליון / תחתון | פס רוחבי |
-| מסך מלא | פרסומת קופצת על כל המסך (מומלץ עם מצב "לסירוגין") |
-| פס רץ | טקסט שרץ בתחתית המסך. עברית נכנסת משמאל, אנגלית מימין |
-
-תזמון: "כל הזמן", או "לסירוגין" (לדוגמה: 30 שניות של פרסומות כל 5 דקות).
-
-> **הערה על "אחד ליד השני":** Android TV לא מאפשר לאפליקציה אחרת לכווץ את VLC או את STINGTV.
-> לכן מצב "פס צד" מכסה חלק מהתמונה של הטלוויזיה ולא מקטין אותה.
-> ל-VLC יש מצב תמונה-בתוך-תמונה (PiP), אבל ל-STINGTV כנראה אין.
-
-## ניהול
-הממיר מריץ שרת קטן. מטלפון או ממחשב באותה רשת נכנסים לכתובת:
-`http://<IP-של-הממיר>:8080`
-
-הכתובת מופיעה על מסך האפליקציה בממיר. בלוח הניהול מעלים קבצים, מסדרים פלייליסט,
-בוחרים מיקום, גודל, שקיפות ותזמון, ומפעילים פס רץ.
-הקבצים נשמרים בממיר עצמו, כך שהאפליקציה עובדת גם בלי אינטרנט.
+## Where files are stored
+- Default: `Android/data/com.lior.tvoverlay/files/media` on the box's internal storage. It is removed if the app is uninstalled.
+- A plugged-in USB drive appears as an option: `<USB>/Android/data/com.lior.tvoverlay/files/media`.
+- **Choose folder…** lets you pick or create any folder, for example `/storage/emulated/0/Ads`, which survives an uninstall.
+  This needs the storage permission. The "Grant permission" button turns it on.
+- Settings, fonts and the update token are kept in the app's private storage.
 
 ---
 
-## בניית ה-APK
+## Getting the APK
+Every push to `main` builds the app in GitHub Actions and publishes `TvOverlay.apk` on the **Releases** page (tag `build-N`).
+To build it yourself, open the folder in Android Studio and choose *Build → Build APK(s)*.
 
-### אפשרות א – Android Studio
-1. פותחים את התיקייה `TvOverlay` ב-Android Studio (File ← Open).
-2. ממתינים לסנכרון של Gradle. אם מופיעה בקשה ליצור Gradle Wrapper, מאשרים.
-3. Build ← Build App Bundle(s) / APK(s) ← Build APK(s).
-4. הקובץ נוצר ב-`app/build/outputs/apk/`.
-
-### אפשרות ב – GitHub (אוטומטי)
-כל דחיפה ל-main בונה APK ומפרסמת אותו בעמוד **Releases** של המאגר, בקובץ `TvOverlay.apk`.
-
-ה-APK חתום במפתח debug, כך שאפשר להתקין אותו ישירות.
-
-## התקנה על Mi Box
-1. מעבירים את `TvOverlay.apk` לממיר, למשל עם האפליקציה Send Files to TV, דיסק און קי, או `adb install`.
-2. בממיר: הגדרות ← העדפות מכשיר ← מידע ← לוחצים 7 פעמים על **Build**.
-3. הגדרות ← העדפות מכשיר ← אפשרויות מפתחים ← מפעילים **USB debugging**.
-4. פותחים את TV Overlay ← **"הפעל הרשאה (בלי מחשב)"**.
-   כשמופיע החלון "Allow USB debugging?", מסמנים *Always allow* ולוחצים OK.
-5. אם הכפתור לא מצליח (בממירים שאין בהם ADB ברשת על פורט 5555), נותנים את ההרשאה ממחשב פעם אחת:
+## Installing on a Mi Box
+1. Copy `TvOverlay.apk` to the box, using the Send Files to TV app, a USB drive, or `adb install`.
+2. On the box: **Settings → Device Preferences → About** → click **Build** 7 times. This enables developer options.
+3. **Settings → Device Preferences → Developer options** → turn on **USB debugging**.
+4. Open TV Overlay → **"Grant permission (no PC)"**.
+   When *Allow USB debugging?* appears, tick *Always allow* and press OK.
+5. If that fails (on boxes without ADB on port 5555), grant the permission once from a PC:
    ```
    adb connect 192.168.1.50
    adb shell appops set com.lior.tvoverlay SYSTEM_ALERT_WINDOW allow
    ```
-6. נכנסים מהטלפון לכתובת שמופיעה במסך, מגדירים, ופותחים את VLC או STINGTV.
+6. Open the address shown on screen from your phone, set things up, then start VLC / STINGTV.
 
-## פורמטים נתמכים
-- תמונות: JPG, PNG, WEBP, BMP. קובץ GIF יוצג כתמונה סטטית.
-- וידאו: MP4 (H.264 מומלץ), MKV, WEBM, MOV.
-- מומלץ להכין את התוכן ביחס 16:9. לפס צד מתאים תוכן אנכי.
+## Updating from GitHub
+In the panel, open **Update the app from GitHub**:
+- **Repository:** `lroubinov/tv-overlay`
+- **Token:** needed while the repo is private. Create a *fine-grained* token at GitHub → Settings → Developer settings,
+  with access to this repo only and *Contents: Read-only*. The token is stored only on the TV box and never sent back to the panel.
+- **Check & update now**, or leave automatic checks on (every 6 hours).
 
-## מבנה הקוד
-- `OverlayService.java` – שירות רקע שמנהל את כל החלונות ואת הפס הרץ.
-- `ZonePlayer.java` – חלון אחד: פלייליסט ותזמון. הוא לא לוקח פוקוס אודיו, ולכן VLC לא נעצר.
-- `TickerPlayer.java` – הפס הרץ: הודעות מתחלפות וגופנים.
-- `AdbSelfGrant.java` – מפעיל את ההרשאה בלי מחשב, דרך ADB מקומי (ספריית dadb).
-- `WebServer.java` – שרת HTTP קטן בלי ספריות חיצוניות, עם API להעלאה, הגדרות, הצגה והסתרה.
-- `assets/panel.html` – לוח הניהול.
-- `MainActivity.java` – מסך סטטוס בטלוויזיה.
-- `BootReceiver.java` – הפעלה אוטומטית כשהממיר נדלק.
+Updates only install over a build signed with the same key.
+CI uses a fixed key from the `KEYSTORE_B64` / `KS_PASS` repository secrets. Without them, each build gets a random debug key,
+and you would have to uninstall before installing a new build.
 
-### API (לאוטומציה, למשל מה-NAS)
+## Supported formats
+- Images: JPG, PNG (with transparency), WEBP, BMP. GIFs are shown as still images.
+- Video: MP4 (H.264 recommended), MKV, WEBM, MOV.
+- Links: YouTube videos, shorts and playlists; any web page (shown for the "each image / page" time).
+
+## Code layout
+| File | What it does |
+|---|---|
+| `OverlayService.java` | Foreground service: runs all windows, the ticker and the web server |
+| `ZonePlayer.java` | One window: playlist, order, schedule, frame, video/image/YouTube/web. It never takes audio focus, so VLC keeps playing |
+| `TickerPlayer.java` | Ticker: rotating messages, fonts, separator line |
+| `WebServer.java` | Tiny dependency-free HTTP server and API |
+| `assets/panel.html` | Control panel (Hebrew / English) |
+| `assets/yt.html` | YouTube IFrame player that reports when a video or playlist ends |
+| `AdbSelfGrant.java` | Local ADB (dadb): permissions and silent update install |
+| `Updater.java` | Checks GitHub Releases, downloads and installs |
+| `MainActivity.java` | TV status screen |
+| `BootReceiver.java` | Starts on boot and after an update |
+
+### API (for automation, e.g. from a NAS)
 ```
-GET  /api/state                 מצב, הגדרות ורשימת קבצים
-POST /api/config                JSON של הגדרות
-PUT  /api/upload?name=a.mp4     העלאת קובץ (raw body)
+GET  /api/state                        state, settings, file list
+POST /api/config                       settings JSON
+PUT  /api/upload?name=a.mp4            upload a file (raw body); .ttf/.otf go to fonts
 POST /api/delete?name=a.mp4
-POST /api/show[?zone=ID]  |  POST /api/hide[?zone=ID]
-POST /api/grant                 הפעלת הרשאה דרך ADB מקומי
-PUT  /api/upload?name=Heebo.ttf העלאת גופן
+POST /api/show[?zone=ID]   |  POST /api/hide[?zone=ID]
+POST /api/grant                        grant permissions via local ADB
+GET  /api/browse?path=…    |  POST /api/mkdir?path=…&name=…
+POST /api/update/settings              {"repo":"owner/repo","token":"…","auto":true}
+POST /api/update/check[?force=1]
 ```

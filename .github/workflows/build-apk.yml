@@ -17,7 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/release.jks; fi
       - run: gradle assembleRelease
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
       - run: cp app/build/outputs/apk/release/*.apk TvOverlay.apk
       - uses: actions/upload-artifact@v4
         with:

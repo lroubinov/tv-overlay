@@ -10,15 +10,28 @@ android {
         applicationId 'com.lior.tvoverlay'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        // build number from GitHub Actions = release tag "build-N" (used by the self-updater)
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "2.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: 'dev')
+    }
+
+    // A fixed signing key (from the KEYSTORE_B64 secret) so every build can update the previous one.
+    def ks = file('release.jks')
+    signingConfigs {
+        if (ks.exists()) {
+            release {
+                storeFile ks
+                storePassword System.getenv('KS_PASS') ?: ''
+                keyAlias 'tvoverlay'
+                keyPassword System.getenv('KS_PASS') ?: ''
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            // signed with the debug key so the APK installs directly
-            signingConfig signingConfigs.debug
+            signingConfig ks.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 

@@ -32,6 +32,8 @@ public class TickerPlayer {
 
     private final FrameLayout bar;
     private final TextView tv;
+    private final View sep;
+    private int sepPx;
     private WindowManager.LayoutParams params;
     private boolean added = false;
 
@@ -73,12 +75,18 @@ public class TickerPlayer {
         tv.setGravity(Gravity.CENTER_VERTICAL);
         tv.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         bar.addView(tv);
+        sep = new View(ctx);
+        bar.addView(sep);
     }
 
     /** Height in px reserved by the bar for the given settings (0 when off) */
     public static int heightFor(Config.Ticker t, int screenH) {
         if (t == null || !t.enabled || activeTexts(t).isEmpty()) return 0;
-        return screenH * Config.clamp(t.heightPercent, 3, 25) / 100;
+        return screenH * Config.clamp(t.heightPercent, 3, 25) / 100 + separatorPx(t, screenH);
+    }
+
+    static int separatorPx(Config.Ticker t, int screenH) {
+        return t.separatorWidth > 0 ? Math.max(1, Math.round(t.separatorWidth * screenH / 1080f)) : 0;
     }
 
     private static List<String> activeTexts(Config.Ticker t) {
@@ -95,19 +103,27 @@ public class TickerPlayer {
         int[] s = OverlayService.screenSize(wm);
         W = s[0];
         H = s[1];
-        barH = heightFor(t, H);
+        sepPx = separatorPx(t, H);
+        int fullH = heightFor(t, H);
+        barH = fullH - sepPx;
+        boolean topBar = "top".equals(t.position);
+        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, sepPx);
+        slp.gravity = topBar ? Gravity.BOTTOM : Gravity.TOP;
+        sep.setLayoutParams(slp);
+        sep.setBackgroundColor(parseColor(t.separatorColor, 0xFFFFAA28));
+        sep.setVisibility(sepPx > 0 ? View.VISIBLE : View.GONE);
 
         tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, barH * Config.clamp(t.fontSizePercent, 20, 95) / 100f);
         tv.setTextColor(parseColor(t.color, Color.WHITE));
         tv.setTypeface(typeface(t.font, t.bold));
         bar.setBackgroundColor(parseColor(t.bg, 0xCC000000));
 
-        params = new WindowManager.LayoutParams(W, barH,
+        params = new WindowManager.LayoutParams(W, fullH,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, OverlayService.OVERLAY_FLAGS,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = 0;
-        params.y = "top".equals(t.position) ? 0 : H - barH;
+        params.y = topBar ? 0 : H - fullH;
         try {
             wm.addView(bar, params);
         } catch (Exception e) {
@@ -127,6 +143,7 @@ public class TickerPlayer {
         float tw = tv.getPaint().measureText(text) + barH;
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) tw, -1);
         lp.gravity = Gravity.CENTER_VERTICAL | Gravity.LEFT;
+        if ("top".equals(t.position)) lp.bottomMargin = sepPx; else lp.topMargin = sepPx;
         tv.setLayoutParams(lp);
         boolean rtl = isRtl(text);
         from = rtl ? -tw : W;
