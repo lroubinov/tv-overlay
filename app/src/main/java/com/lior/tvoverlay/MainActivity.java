@@ -49,11 +49,11 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.START);
         start = button();
         start.setOnClickListener(v -> {
-            startForegroundService(new Intent(this, OverlayService.class));
+            OverlayService.start(this, new Intent(this, OverlayService.class));
             v.postDelayed(this::refresh, 600);
         });
         show = button();
-        show.setOnClickListener(v -> startForegroundService(
+        show.setOnClickListener(v -> OverlayService.start(this, 
                 new Intent(this, OverlayService.class).setAction(OverlayService.ACTION_SHOW)));
         stop = button();
         stop.setOnClickListener(v -> {
@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (Settings.canDrawOverlays(this) && !OverlayService.running) {
-            startForegroundService(new Intent(this, OverlayService.class));
+            OverlayService.start(this, new Intent(this, OverlayService.class));
         }
         getWindow().getDecorView().postDelayed(this::refresh, 600);
     }
@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
         Config c = Config.load(f);
         c.lang = "en".equals(c.lang) ? "he" : "en";
         c.save(f);
-        if (OverlayService.running) startForegroundService(new Intent(this, OverlayService.class));
+        if (OverlayService.running) OverlayService.start(this, new Intent(this, OverlayService.class));
         refresh();
     }
 
@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
                 lastGrant = r;
                 permBtn.setEnabled(true);
                 if (Settings.canDrawOverlays(this)) {
-                    startForegroundService(new Intent(this, OverlayService.class));
+                    OverlayService.start(this, new Intent(this, OverlayService.class));
                 } else {
                     askPermission(); // some TVs do have the settings screen
                 }

@@ -16,7 +16,7 @@ public class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !updated) return;
         Config c = Config.load(new File(ctx.getFilesDir(), "config.json"));
         if ((c.autoStart || updated) && Settings.canDrawOverlays(ctx)) {
-            ctx.startForegroundService(new Intent(ctx, OverlayService.class));
+            OverlayService.start(ctx, new Intent(ctx, OverlayService.class));
         }
     }
 }

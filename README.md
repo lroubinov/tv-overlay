@@ -1,6 +1,7 @@
 # TV Overlay – ads & info on top of any Android TV app
 
-An Android TV app (Xiaomi Mi Box, Chromecast with Google TV, Nvidia Shield, …) for businesses.
+An Android TV app for businesses. It runs on Android **7.0 or newer**: Xiaomi Mi Box, Chromecast with Google TV,
+Nvidia Shield, and smart TVs with plain Android such as Neon (Android 7 models).
 It shows images, MP4 videos, YouTube and a scrolling ticker **on top of** whatever is playing, such as VLC, STINGTV or YouTube.
 The remote keeps controlling the app underneath, and its sound keeps playing (overlay videos are muted by default).
 
@@ -97,6 +98,7 @@ and you would have to uninstall before installing a new build.
 | File | What it does |
 |---|---|
 | `OverlayService.java` | Foreground service: runs all windows, the ticker and the web server |
+| `QuietVideoView.java` | Video player (TextureView + MediaPlayer) that never takes audio focus, on any Android version |
 | `ZonePlayer.java` | One window: playlist, order, schedule, frame, video/image/YouTube/web. It never takes audio focus, so VLC keeps playing |
 | `TickerPlayer.java` | Ticker: rotating messages, fonts, separator line |
 | `AnnouncePlayer.java` | Urgent pop-up messages: chime, text-to-speech |

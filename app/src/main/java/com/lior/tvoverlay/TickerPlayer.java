@@ -119,7 +119,7 @@ public class TickerPlayer {
         bar.setBackgroundColor(parseColor(t.bg, 0xCC000000));
 
         params = new WindowManager.LayoutParams(W, fullH,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, OverlayService.OVERLAY_FLAGS,
+                OverlayService.overlayType(), OverlayService.OVERLAY_FLAGS,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = 0;

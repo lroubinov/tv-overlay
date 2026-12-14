@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId 'com.lior.tvoverlay'
-        minSdk 26
+        minSdk 24
         targetSdk 34
         // build number from GitHub Actions = release tag "build-N" (used by the self-updater)
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())

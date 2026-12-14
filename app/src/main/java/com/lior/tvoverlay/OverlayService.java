@@ -103,11 +103,18 @@ public class OverlayService extends Service implements ZonePlayer.Host {
     }
 
     private void startAsForeground() {
-        NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("overlay", "TV Overlay",
-                NotificationManager.IMPORTANCE_LOW));
+        Notification.Builder nb;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(new NotificationChannel("overlay", "TV Overlay",
+                    NotificationManager.IMPORTANCE_LOW));
+            nb = new Notification.Builder(this, "overlay");
+        } else {
+            //noinspection deprecation
+            nb = new Notification.Builder(this);
+        }
         String ip = NetUtil.localIp();
-        Notification n = new Notification.Builder(this, "overlay")
+        Notification n = nb
                 .setContentTitle("TV Overlay")
                 .setContentText("http://" + (ip == null ? "<IP>" : ip) + ":" + PORT)
                 .setSmallIcon(android.R.drawable.ic_media_play)
@@ -156,6 +163,18 @@ public class OverlayService extends Service implements ZonePlayer.Host {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Overlay window type: TYPE_APPLICATION_OVERLAY on Android 8+, TYPE_PHONE before */
+    @SuppressWarnings("deprecation")
+    public static int overlayType() {
+        return Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                : WindowManager.LayoutParams.TYPE_PHONE;
+    }
+
+    /** startForegroundService on Android 8+, startService before */
+    public static void start(android.content.Context c, Intent i) {
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+    }
 
     public static int[] screenSize(WindowManager wm) {
         DisplayMetrics dm = new DisplayMetrics();

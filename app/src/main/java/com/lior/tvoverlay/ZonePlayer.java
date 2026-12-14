@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
-import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.provider.Settings;
@@ -21,7 +20,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.VideoView;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -68,7 +66,7 @@ public class ZonePlayer {
     private final FrameLayout box;
     private ImageView image;        // the image on screen
     private ImageView imageBack;    // the next image (for cross-fade / slide)
-    private final VideoView video;
+    private final QuietVideoView video;
     private WebView web;
     private boolean added = false;
     private boolean visible = false;
@@ -112,16 +110,12 @@ public class ZonePlayer {
         }
         imageBack.setVisibility(View.GONE);
 
-        video = new VideoView(ctx);
-        // Do NOT take audio focus – otherwise VLC / STINGTV would pause.
-        video.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE);
+        // never takes audio focus, so VLC / STINGTV keep playing (all Android versions)
+        video = new QuietVideoView(ctx);
         FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(-1, -1);
         vlp.gravity = Gravity.CENTER;
         box.addView(video, vlp);
         video.setVisibility(View.GONE);
-        video.setOnPreparedListener(mp -> {
-            if (z == null || z.mute) mp.setVolume(0f, 0f);
-        });
         video.setOnCompletionListener(mp -> next());
         video.setOnErrorListener((mp, what, extra) -> {
             h.postDelayed(nextRun, 1000);
@@ -219,6 +213,8 @@ public class ZonePlayer {
         image.setScaleType(st);
         imageBack.setScaleType(st);
         if (web != null) web.setBackgroundColor(bgColor);
+        video.setMuted(z.mute);
+        video.setCover("cover".equals(z.fit));
     }
 
     private WindowManager.LayoutParams params() {
@@ -267,7 +263,7 @@ public class ZonePlayer {
             }
         }
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(
-                Math.max(1, w), Math.max(1, hh), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                Math.max(1, w), Math.max(1, hh), OverlayService.overlayType(),
                 OverlayService.OVERLAY_FLAGS, PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.START;
         p.x = x;
@@ -402,8 +398,9 @@ public class ZonePlayer {
 
         if (it.file != null && it.isVideo()) {
             showOnly(video);
-            video.setVideoPath(it.file.getAbsolutePath());
-            video.start();
+            video.setMuted(z.mute);
+            video.play(it.file.getAbsolutePath());
+            fadeIn(video);
         } else if (it.file != null) {
             boolean wasImage = image.getVisibility() == View.VISIBLE && image.getDrawable() != null;
             showOnly(image);

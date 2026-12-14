@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -56,7 +57,8 @@ public final class Updater {
     public static int currentBuild(Context ctx) {
         try {
             PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
-            return (int) pi.getLongVersionCode();
+            //noinspection deprecation
+            return Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
         } catch (Exception e) {
             return 0;
         }

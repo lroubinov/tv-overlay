@@ -86,13 +86,15 @@ public class AnnouncePlayer {
         tv.setTextColor(TickerPlayer.parseColor(a.color, Color.WHITE));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, H * Config.clamp(a.textPercent, 3, 30) / 100f);
         tv.setTypeface(typeface(a.font));
-        // shrink long texts so they fit
-        tv.setAutoSizeTextTypeUniformWithConfiguration(12,
-                Math.max(13, Math.round(H * Config.clamp(a.textPercent, 3, 30) / 100f)), 2,
-                TypedValue.COMPLEX_UNIT_PX);
+        // shrink long texts so they fit (Android 8+)
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            tv.setAutoSizeTextTypeUniformWithConfiguration(12,
+                    Math.max(13, Math.round(H * Config.clamp(a.textPercent, 3, 30) / 100f)), 2,
+                    TypedValue.COMPLEX_UNIT_PX);
+        }
 
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(w, hh,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, OverlayService.OVERLAY_FLAGS,
+                OverlayService.overlayType(), OverlayService.OVERLAY_FLAGS,
                 PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.START;
         p.x = x;
