@@ -165,8 +165,10 @@ public class Config {
         public int speed = 120;
         public String color = "#FFFFFF";
         public String bg = "#CC000000";
-        /** Pause between messages, seconds */
+        /** Pause between messages, seconds (no longer used – messages run continuously) */
         public int gapSeconds = 1;
+        /** Sign between messages in the continuous strip */
+        public String divider = "•";
         /** Line between the bar and the picture, px at 1080p (0 = none) */
         public int separatorWidth = 0;
         public String separatorColor = "#FFFFAA28";
@@ -176,7 +178,7 @@ public class Config {
             o.put("enabled", enabled); o.put("texts", toArr(texts)); o.put("position", position);
             o.put("heightPercent", heightPercent); o.put("fontSizePercent", fontSizePercent);
             o.put("font", font); o.put("bold", bold); o.put("speed", speed);
-            o.put("color", color); o.put("bg", bg); o.put("gapSeconds", gapSeconds);
+            o.put("color", color); o.put("bg", bg); o.put("gapSeconds", gapSeconds); o.put("divider", divider);
             o.put("separatorWidth", separatorWidth); o.put("separatorColor", separatorColor);
             return o;
         }
@@ -194,6 +196,7 @@ public class Config {
             t.color = o.optString("color", t.color);
             t.bg = o.optString("bg", t.bg);
             t.gapSeconds = clamp(o.optInt("gapSeconds", t.gapSeconds), 0, 600);
+            t.divider = o.optString("divider", t.divider);
             t.separatorWidth = clamp(o.optInt("separatorWidth", 0), 0, 40);
             t.separatorColor = o.optString("separatorColor", t.separatorColor);
             return t;

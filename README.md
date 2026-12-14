@@ -21,7 +21,7 @@ The app UI and the web control panel are available in **Hebrew and English**.
   - Black, coloured or **transparent background**, so PNG logos keep their transparency.
   - Image fit: contain or cover.
 - **Ticker:**
-  - Several messages that run one after another, at the top or bottom of the screen.
+  - Several messages that run continuously as one strip, with a divider sign between them (•, ◆, ★, | or your own), at the top or bottom of the screen.
   - Adjustable bar height, font size, speed, colours and opacity.
   - **Separator line** between the bar and the picture.
   - System fonts, or upload your own TTF/OTF (e.g. Heebo).

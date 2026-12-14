@@ -7,6 +7,9 @@ import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -19,8 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Scrolling text bar. Several messages run one after another.
- * Hebrew text enters from the left, Latin text from the right.
+ * Scrolling text bar. All messages run as one continuous strip, one right after another,
+ * with a divider sign between them, looping without gaps.
+ * Hebrew text moves left-to-right (enters from the left), Latin text the other way.
  * Uses its own frame loop so it works even when system animations are off.
  */
 public class TickerPlayer {
@@ -31,34 +35,29 @@ public class TickerPlayer {
     private final File fontsDir;
 
     private final FrameLayout bar;
-    private final TextView tv;
+    private final List<TextView> copies = new ArrayList<>();
     private final View sep;
     private int sepPx;
     private WindowManager.LayoutParams params;
     private boolean added = false;
 
     private Config.Ticker t;
-    private List<String> texts = new ArrayList<>();
-    private int index = 0;
     private int W, H, barH;
-    private float from, to;
-    private long duration, startAt;
+    private float stripW, pxPerMs;
+    private boolean rtl;
+    private long startAt;
 
     private final Runnable frame = new Runnable() {
         @Override public void run() {
-            if (!added) return;
-            long now = SystemClock.uptimeMillis();
-            if (now < startAt) { h.postDelayed(this, 30); return; }
-            float f = (now - startAt) / (float) duration;
-            if (f >= 1f) {
-                index = (index + 1) % texts.size();
-                prepareText();
-                startAt = SystemClock.uptimeMillis() + t.gapSeconds * 1000L;
-                tv.setTranslationX(from);
-                h.postDelayed(this, 16);
-                return;
+            if (!added || stripW <= 0) return;
+            float d = (SystemClock.uptimeMillis() - startAt) * pxPerMs;   // distance travelled
+            // copies already gone past the far edge are recycled to the back of the line
+            int k = (int) Math.floor(Math.max(0f, d - W) / stripW);
+            for (int i = 0; i < copies.size(); i++) {
+                float off = (k + i) * stripW;
+                float x = rtl ? (d - stripW - off) : (W - d + off);
+                copies.get(i).setTranslationX(x);
             }
-            tv.setTranslationX(from + (to - from) * f);
             h.postDelayed(this, 16);
         }
     };
@@ -69,12 +68,6 @@ public class TickerPlayer {
         this.h = h;
         this.fontsDir = fontsDir;
         bar = new FrameLayout(ctx);
-        tv = new TextView(ctx);
-        tv.setSingleLine(true);
-        tv.setIncludeFontPadding(false);
-        tv.setGravity(Gravity.CENTER_VERTICAL);
-        tv.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        bar.addView(tv);
         sep = new View(ctx);
         bar.addView(sep);
     }
@@ -98,7 +91,7 @@ public class TickerPlayer {
     public void start(Config.Ticker ticker) {
         stop();
         this.t = ticker;
-        texts = activeTexts(t);
+        List<String> texts = activeTexts(t);
         if (!t.enabled || texts.isEmpty() || !Settings.canDrawOverlays(ctx)) return;
         int[] s = OverlayService.screenSize(wm);
         W = s[0];
@@ -112,11 +105,38 @@ public class TickerPlayer {
         sep.setLayoutParams(slp);
         sep.setBackgroundColor(parseColor(t.separatorColor, 0xFFFFAA28));
         sep.setVisibility(sepPx > 0 ? View.VISIBLE : View.GONE);
-
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, barH * Config.clamp(t.fontSizePercent, 20, 95) / 100f);
-        tv.setTextColor(parseColor(t.color, Color.WHITE));
-        tv.setTypeface(typeface(t.font, t.bold));
         bar.setBackgroundColor(parseColor(t.bg, 0xCC000000));
+
+        // one strip: msg1 • msg2 • msg3 •   (the divider is drawn in the accent colour)
+        String div = t.divider == null || t.divider.trim().isEmpty() ? "•" : t.divider.trim();
+        String gap = "\u2003\u2003";                // two em spaces on both sides of the divider
+        SpannableStringBuilder strip = new SpannableStringBuilder();
+        int divColor = parseColor(t.separatorColor, 0xFFFFAA28);
+        for (String msg : texts) {
+            strip.append(msg).append(gap);
+            int a0 = strip.length();
+            strip.append(div);
+            strip.setSpan(new ForegroundColorSpan(divColor), a0, strip.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            strip.append(gap);
+        }
+        rtl = isRtl(strip.toString());
+
+        float textPx = barH * Config.clamp(t.fontSizePercent, 20, 95) / 100f;
+        Typeface tf = typeface(t.font, t.bold);
+        TextView probe = makeCopy(strip, textPx, tf);
+        stripW = (float) Math.ceil(probe.getPaint().measureText(strip, 0, strip.length()));
+        int n = (int) Math.ceil(W / Math.max(1f, stripW)) + 2;
+        for (int i = 0; i < n; i++) {
+            TextView tv = i == 0 ? probe : makeCopy(strip, textPx, tf);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) stripW + 2, -1);
+            lp.gravity = Gravity.CENTER_VERTICAL | Gravity.LEFT;
+            if (topBar) lp.bottomMargin = sepPx; else lp.topMargin = sepPx;
+            bar.addView(tv, lp);
+            copies.add(tv);
+            tv.setTranslationX(rtl ? -2 * stripW : W + stripW);   // off screen until the first frame
+        }
+        pxPerMs = t.speed * H / 1080f / 1000f;
 
         params = new WindowManager.LayoutParams(W, fullH,
                 OverlayService.overlayType(), OverlayService.OVERLAY_FLAGS,
@@ -127,29 +147,30 @@ public class TickerPlayer {
         try {
             wm.addView(bar, params);
         } catch (Exception e) {
+            removeCopies();
             return;
         }
         added = true;
-        index = 0;
-        prepareText();
         startAt = SystemClock.uptimeMillis();
-        tv.setTranslationX(from);
         h.post(frame);
     }
 
-    private void prepareText() {
-        String text = texts.get(index);
+    private TextView makeCopy(CharSequence text, float px, Typeface tf) {
+        TextView tv = new TextView(ctx);
+        tv.setSingleLine(true);
+        tv.setIncludeFontPadding(false);
+        tv.setGravity(Gravity.CENTER_VERTICAL | (rtl ? Gravity.RIGHT : Gravity.LEFT));
+        tv.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        tv.setTextColor(parseColor(t.color, Color.WHITE));
+        tv.setTypeface(tf);
         tv.setText(text);
-        float tw = tv.getPaint().measureText(text) + barH;
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) tw, -1);
-        lp.gravity = Gravity.CENTER_VERTICAL | Gravity.LEFT;
-        if ("top".equals(t.position)) lp.bottomMargin = sepPx; else lp.topMargin = sepPx;
-        tv.setLayoutParams(lp);
-        boolean rtl = isRtl(text);
-        from = rtl ? -tw : W;
-        to = rtl ? W : -tw;
-        float pxPerSec = t.speed * H / 1080f;
-        duration = Math.max(500, (long) ((W + tw) / pxPerSec * 1000));
+        return tv;
+    }
+
+    private void removeCopies() {
+        for (TextView tv : copies) bar.removeView(tv);
+        copies.clear();
     }
 
     public void stop() {
@@ -158,6 +179,7 @@ public class TickerPlayer {
             try { wm.removeView(bar); } catch (Exception ignored) { }
             added = false;
         }
+        removeCopies();
     }
 
     /** Keep the bar above the ad windows */

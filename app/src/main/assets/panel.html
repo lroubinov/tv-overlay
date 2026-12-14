@@ -109,7 +109,8 @@
     <button class="sm" id="addText" style="margin-top:8px" data-i="tkAdd"></button>
     <div class="row">
       <div><label data-i="position"></label><select id="tk_position"><option value="bottom" data-i="bottom"></option><option value="top" data-i="top"></option></select></div>
-      <div><label data-i="tkGap"></label><input type="number" id="tk_gapSeconds" min="0"></div>
+      <div><label data-i="tkDivider"></label>
+        <div class="row" style="grid-template-columns:minmax(0,1fr) 70px"><select id="tk_divSel"></select><input type="text" id="tk_divider" maxlength="6" style="text-align:center"></div></div>
     </div>
     <div class="row">
       <div><label><span data-i="tkHeight"></span> <b id="v_height"></b></label><input type="range" id="tk_heightPercent" min="3" max="20"></div>
@@ -233,8 +234,8 @@ he:{title:'TV Overlay – לוח ניהול',demo:'מצב תצוגה מקדימ�
  grant:'הפעל הרשאה',showAll:'הצג הכל',hideAll:'הסתר הכל',preview:'תצוגה מקדימה – גרור כדי להזיז',
  previewHint:'גרור חלון כדי להזיז אותו, ומשוך את הריבוע הלבן בפינה כדי לשנות גודל. השלט ממשיך לשלוט באפליקציה שמתחת.',
  windows:'חלונות',plTitle:'פלייליסט של החלון: ',plHint:'סמן ✓ קבצים לחלון הזה וסדר בחצים. אפשר גם להוסיף קישור YouTube (סרטון או פלייליסט) או דף אינטרנט.',
- addUrl:'+ הוסף קישור',ticker:'פס הודעות רץ',tkShow:'הצג פס רץ',tkMsgs:'הודעות (רצות אחת אחרי השנייה)',tkAdd:'+ הוסף הודעה',
- position:'מיקום',bottom:'תחתית המסך',top:'ראש המסך',tkGap:'הפסקה בין הודעות (שניות)',tkHeight:'גובה הפס:',tkFont:'גודל גופן:',speed:'מהירות:',
+ addUrl:'+ הוסף קישור',ticker:'פס הודעות רץ',tkShow:'הצג פס רץ',tkMsgs:'הודעות (רצות ברצף, אחת אחרי השנייה)',tkAdd:'+ הוסף הודעה',
+ position:'מיקום',bottom:'תחתית המסך',top:'ראש המסך',tkGap:'הפסקה בין הודעות (שניות)',tkDivider:'סימן בין ההודעות',D_custom:'אחר…',tkHeight:'גובה הפס:',tkFont:'גודל גופן:',speed:'מהירות:',
  font:'גופן',bold:'מודגש',textColor:'צבע טקסט',bgColor:'צבע רקע',bgAlpha:'שקיפות רקע:',sepLine:'קו מפריד מעל הפס:',sepColor:'צבע קו מפריד',
  fontHint:'גופן משלך (למשל Heebo או Rubik מ-Google Fonts): מעלים קובץ .ttf או .otf בתיבת ההעלאה, והוא יופיע ברשימה.',
  files:'קבצים ואחסון',dropHint:'גרור לכאן תמונות, סרטונים או גופנים (TTF), או לחץ לבחירה',storage:'איפה הקבצים נשמרים בממיר',pickDir:'בחר תיקייה…',
@@ -279,8 +280,8 @@ en:{title:'TV Overlay – Control panel',demo:'Preview mode with sample data. Th
  grant:'Grant permission',showAll:'Show all',hideAll:'Hide all',preview:'Screen preview – drag to move',
  previewHint:'Drag a window to move it; pull the white square in its corner to resize. The remote keeps controlling the app underneath.',
  windows:'Windows',plTitle:'Playlist of window: ',plHint:'Tick files for this window and order them with the arrows. You can also add a YouTube link (video or playlist) or a web page.',
- addUrl:'+ Add link',ticker:'Scrolling ticker',tkShow:'Show ticker',tkMsgs:'Messages (run one after another)',tkAdd:'+ Add message',
- position:'Position',bottom:'Bottom of screen',top:'Top of screen',tkGap:'Pause between messages (s)',tkHeight:'Bar height:',tkFont:'Font size:',speed:'Speed:',
+ addUrl:'+ Add link',ticker:'Scrolling ticker',tkShow:'Show ticker',tkMsgs:'Messages (run continuously, one after another)',tkAdd:'+ Add message',
+ position:'Position',bottom:'Bottom of screen',top:'Top of screen',tkGap:'Pause between messages (s)',tkDivider:'Sign between messages',D_custom:'Other…',tkHeight:'Bar height:',tkFont:'Font size:',speed:'Speed:',
  font:'Font',bold:'Bold',textColor:'Text colour',bgColor:'Background',bgAlpha:'Background opacity:',sepLine:'Separator line:',sepColor:'Separator colour',
  fontHint:'Your own font (e.g. Heebo or Rubik from Google Fonts): upload a .ttf or .otf file in the upload box and it appears in the list.',
  files:'Files & storage',dropHint:'Drop images, videos or fonts (TTF) here, or click to choose',storage:'Where files are stored on the TV box',pickDir:'Choose folder…',
@@ -332,7 +333,7 @@ const DEMO={passwordEnabled:false,announcement:'',version:'demo',overlayPermissi
            {id:'z2',name:'Logo',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:4,w:10,h:14,opacity:90,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'transparent',fit:'contain',borderWidth:0,borderColor:'#FFFFFFFF',playlist:['logo.png']},
            {id:'z3',name:'YouTube',enabled:true,layout:'custom',position:'tl',sizePercent:20,x:2,y:50,w:26,h:30,opacity:100,mode:'always',showSeconds:30,intervalMinutes:5,imageSeconds:8,mute:true,order:'sequential',endMode:'time',bg:'#FF000000',fit:'contain',borderWidth:2,borderColor:'#FFFFFFFF',playlist:['https://www.youtube.com/watch?v=example']}],
     announce:{style:'center',seconds:15,textPercent:9,bg:'#F0B00020',color:'#FFFFFFFF',font:'sans-serif',sound:true,speak:false,presets:['מספר 23 – נא לגשת לחדר 2','הרופא יתפנה בעוד כמה דקות']},
-    ticker:{enabled:true,texts:['ברוכים הבאים!','מבצע השבוע – 20% הנחה','שאלו את הצוות על המבצעים'],position:'bottom',heightPercent:7,fontSizePercent:60,font:'sans-serif',bold:true,speed:120,color:'#FFFFFF',bg:'#CC000000',gapSeconds:1,separatorWidth:3,separatorColor:'#FFFFAA28'}}};
+    ticker:{enabled:true,texts:['ברוכים הבאים!','מבצע השבוע – 20% הנחה','שאלו את הצוות על המבצעים'],position:'bottom',heightPercent:7,fontSizePercent:60,font:'sans-serif',bold:true,speed:120,color:'#FFFFFF',bg:'#CC000000',gapSeconds:1,divider:'◆',separatorWidth:3,separatorColor:'#FFFFAA28'}}};
 const SYSFONTS=[['sans-serif','S_sans'],['sans-serif-medium','S_med'],['sans-serif-black','S_black'],['sans-serif-condensed','S_cond'],['serif','S_serif'],['monospace','S_mono']];
 const LAYOUTS=['corner','side','bottom','top','fullscreen','custom'];
 const POS={corner:['br','bl','tr','tl'],side:['right','left']};
@@ -482,8 +483,8 @@ function renderPreview(){
     const [l,tp,w,h]=zoneRect(z,th,ttop), c=COLORS[i%COLORS.length];
     const bw=z.borderWidth?Math.max(1,z.borderWidth/3):0, bg=z.bg==='transparent'?`repeating-conic-gradient(${c}66 0 25%,${c}22 0 50%) 0 0/12px 12px`:c;
     html+=`<div class="ov ${i===sel?'sel':''}" data-zi="${i}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background:${bg};opacity:${z.opacity/100};${bw?`border:${bw}px solid ${hex6(z.borderColor,'#fff')};`:''}">${esc(z.name)}${z.playlist.length?'':'<br>'+t('noFiles')}${i===sel?'<span class="rs" data-rs="1"></span>':''}</div>`;});
-  if(act){ const first=tk.texts.find(x=>x.trim()), sep=tk.separatorWidth?`border-${ttop?'bottom':'top'}:${Math.max(1,tk.separatorWidth/2)}px solid ${hex6(tk.separatorColor,'#ffaa28')};`:'';
-    html+=`<div class="tk" style="${ttop?'top':'bottom'}:0;height:${th}%;background:${hexA(tk.bg)};color:${tk.color};${sep}font-weight:${tk.bold?700:400};font-size:${Math.max(8,tk.heightPercent*tk.fontSizePercent/100*2.1)}px;font-family:${tk.font.startsWith('file:')?'sans-serif':tk.font};direction:${/[֐-׿]/.test(first)?'rtl':'ltr'}">${esc(first)}</div>`; }
+  if(act){ const msgs=tk.texts.filter(x=>x.trim()), first=msgs[0]||'', dv=`&emsp;&emsp;<span style="color:${hex6(tk.separatorColor,'#ffaa28')}">${esc(tk.divider||'•')}</span>&emsp;&emsp;`, sep=tk.separatorWidth?`border-${ttop?'bottom':'top'}:${Math.max(1,tk.separatorWidth/2)}px solid ${hex6(tk.separatorColor,'#ffaa28')};`:'';
+    html+=`<div class="tk" style="${ttop?'top':'bottom'}:0;height:${th}%;background:${hexA(tk.bg)};color:${tk.color};${sep}font-weight:${tk.bold?700:400};font-size:${Math.max(8,tk.heightPercent*tk.fontSizePercent/100*2.1)}px;font-family:${tk.font.startsWith('file:')?'sans-serif':tk.font};direction:${/[֐-׿]/.test(first)?'rtl':'ltr'}">${msgs.map(esc).join(dv)+dv}</div>`; }
   $('tv').innerHTML=html;
 }
 function hexA(s){ s=(s||'#CC000000').replace('#',''); if(s.length===8) return '#'+s.slice(2)+s.slice(0,2); return '#'+s; }
@@ -536,7 +537,8 @@ function renderList(){
 function fillTicker(){
   const tk=cfg().ticker;
   $('tk_enabled').checked=tk.enabled; $('tk_bold').checked=tk.bold;
-  ['position','gapSeconds','heightPercent','fontSizePercent','speed','separatorWidth'].forEach(k=>$('tk_'+k).value=tk[k]);
+  ['position','heightPercent','fontSizePercent','speed','separatorWidth'].forEach(k=>$('tk_'+k).value=tk[k]);
+  fillDivider(tk.divider||'•');
   $('tk_color').value=hex6(tk.color,'#ffffff'); $('tk_bgc').value=hex6(tk.bg,'#000000'); $('tk_sepc').value=hex6(tk.separatorColor,'#ffaa28');
   const a=(tk.bg||'').replace('#',''); $('tk_bga').value=a.length===8?Math.round(parseInt(a.slice(0,2),16)/2.55):100;
   $('tk_font').innerHTML=SYSFONTS.map(f=>opt(f[0],t(f[1]),tk.font)).join('')+(state.fonts||[]).map(f=>opt('file:'+f,f,tk.font)).join('');
@@ -544,13 +546,19 @@ function fillTicker(){
   if(!tk.texts.length) tk.texts.push('');
   renderTexts();
 }
+const DIVS=['•','◆','|','★','✦','—','●','/'];
+function fillDivider(d){
+  $('tk_divSel').innerHTML=DIVS.map(x=>opt(x,x,d)).join('')+opt('custom',t('D_custom'),DIVS.includes(d)?'':'custom');
+  $('tk_divider').value=d; $('tk_divider').style.display=DIVS.includes(d)?'none':'block';
+}
 function renderTexts(){
   $('texts').innerHTML=cfg().ticker.texts.map((s,i)=>`<div class="txtrow"><input type="text" dir="auto" data-tx="${i}" value="${esc(s)}" placeholder="${t('msg')}${i+1}"><button class="sm" data-txdel="${i}" aria-label="${t('delMsg')}">✕</button></div>`).join('');
 }
 function readTicker(){
   const tk=cfg().ticker;
   tk.enabled=$('tk_enabled').checked; tk.bold=$('tk_bold').checked; tk.position=$('tk_position').value; tk.font=$('tk_font').value||'sans-serif';
-  ['gapSeconds','heightPercent','fontSizePercent','speed','separatorWidth'].forEach(k=>tk[k]=parseInt($('tk_'+k).value)||0);
+  ['heightPercent','fontSizePercent','speed','separatorWidth'].forEach(k=>tk[k]=parseInt($('tk_'+k).value)||0);
+  tk.divider=($('tk_divider').value||'').trim()||'•';
   tk.color=$('tk_color').value.toUpperCase();
   const al=Math.round(parseInt($('tk_bga').value)*2.55).toString(16).padStart(2,'0').toUpperCase();
   tk.bg='#'+al+$('tk_bgc').value.slice(1).toUpperCase();
@@ -627,6 +635,7 @@ document.addEventListener('input',e=>{
   if(el.id==='borderColor'){ zone().borderColor='#FF'+el.value.slice(1).toUpperCase(); renderPreview(); return; }
   if(el.dataset.tx!==undefined){ cfg().ticker.texts[+el.dataset.tx]=el.value; renderPreview(); return; }
   if(el.dataset.pl!==undefined){ const z=zone(), n=el.dataset.pl; if(el.checked){ if(!z.playlist.includes(n)) z.playlist.push(n);} else z.playlist=z.playlist.filter(x=>x!==n); render(); return; }
+  if(el.id==='tk_divSel'){ if(el.value!=='custom'){ $('tk_divider').value=el.value; $('tk_divider').style.display='none'; } else { $('tk_divider').style.display='block'; $('tk_divider').focus(); } readTicker(); renderPreview(); return; }
   if(el.id&&el.id.startsWith('tk_')){ readTicker(); renderPreview(); return; }
   if(el.id==='storage'){ if(el.value!=='custom'){ cfg().storageIndex=parseInt(el.value)||0; cfg().mediaPath=''; fillStorage(); } return; }
   if(el.id==='autoStart'){ cfg().autoStart=el.checked; }
